@@ -130,11 +130,16 @@ function saveRooms(map = rooms) {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(ROOMS_FILE, JSON.stringify([...map.values()], null, 2), 'utf8');
+    const tmpFile = `${ROOMS_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify([...map.values()], null, 2), 'utf8');
+    fs.renameSync(tmpFile, ROOMS_FILE);
   } catch (err) {
     console.error('Failed to persist rooms:', err.message);
   }
 }
+
+// Periodic background persistence so room state is continuously saved
+setInterval(() => saveRooms(), 10000);
 
 function generateRoomCode() {
   let code = '';

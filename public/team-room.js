@@ -172,26 +172,28 @@ function renderTeamDashboard() {
   document.getElementById('your-squad-count').textContent = `${myLots.length} / 25`;
 
   const batsmen = myLots.filter((l) => ['Batsmen', 'Marquee', 'Wicketkeepers'].includes(l.category)).length;
+  const keepers = myLots.filter((l) => l.category === 'Wicketkeepers').length;
   const bowlers = myLots.filter((l) => ['Fast Bowlers', 'Spinners'].includes(l.category)).length;
   const allRounders = myLots.filter((l) => l.category === 'All-Rounders').length;
   const foreignCount = myLots.filter((l) => l.country && l.country !== 'India').length;
   const subsCount = myLots.filter((l) => state.substitutions.has(l.id)).length;
 
   const reqs = [
-    { label: 'Batsmen / WK', count: batsmen, target: 6, mode: 'min' },
-    { label: 'Bowlers', count: bowlers, target: 6, mode: 'min' },
-    { label: 'All-Rounders', count: allRounders, target: 4, mode: 'min' },
-    { label: 'Foreign (✈️)', count: foreignCount, target: 8, mode: 'max' },
-    { label: 'Substitutions', count: subsCount, target: 4, mode: 'max' }
+    { label: 'Batsmen (Min 6)', count: batsmen, target: 6, mode: 'min' },
+    { label: 'Bowlers (Min 6)', count: bowlers, target: 6, mode: 'min' },
+    { label: 'All-Rounders (Min 4)', count: allRounders, target: 4, mode: 'min' },
+    { label: 'Wicketkeepers (Min 2)', count: keepers, target: 2, mode: 'min' },
+    { label: 'Foreign ✈️ (Max 8)', count: foreignCount, target: 8, mode: 'max' },
+    { label: 'Substitutions (Max 4)', count: subsCount, target: 4, mode: 'max' }
   ];
 
   document.getElementById('requirements-grid').innerHTML = reqs.map((r) => {
     const ok = r.mode === 'min' ? r.count >= r.target : r.count <= r.target;
     const note = r.mode === 'min'
-      ? (r.count >= r.target ? '✓ Requirement Met' : `Need ${r.target - r.count} more`)
-      : `${r.target - r.count} slots left`;
+      ? (r.count >= r.target ? '✓ Min Requirement Met' : `Min ${r.target} req • Need ${r.target - r.count}`)
+      : `Max ${r.target} • ${r.target - r.count} left`;
     return `
-      <div class="req-card ${ok && r.mode === 'min' ? 'is-met' : ''}">
+      <div class="req-card ${ok && r.mode === 'min' ? 'is-met' : (r.mode === 'min' ? 'is-needed' : '')}">
         <span class="req-label">${r.label}</span>
         <strong class="req-count">${r.count} / ${r.target}</strong>
         <span class="req-note">${note}</span>
@@ -498,6 +500,7 @@ function renderTeamsModal() {
     const spent = t.players.reduce((s, l) => s + (l.status === 'sold' ? (l.soldAmount || l.currentBid) : l.currentBid), 0);
     const rem = Math.max(0, state.purseLakhs - spent);
     const bat = t.players.filter((l) => ['Batsmen', 'Marquee', 'Wicketkeepers'].includes(l.category)).length;
+    const wk = t.players.filter((l) => l.category === 'Wicketkeepers').length;
     const bowl = t.players.filter((l) => ['Fast Bowlers', 'Spinners'].includes(l.category)).length;
     const ar = t.players.filter((l) => l.category === 'All-Rounders').length;
     const foreign = t.players.filter((l) => l.country && l.country !== 'India').length;
@@ -532,10 +535,11 @@ function renderTeamsModal() {
           </div>
         </div>
         <div class="team-roster-reqs">
-          <span>Bat/WK: <strong>${bat}/6</strong></span>
-          <span>Bowl: <strong>${bowl}/6</strong></span>
-          <span>All-Round: <strong>${ar}/4</strong></span>
-          <span>Foreign ✈️: <strong>${foreign}/8</strong></span>
+          <span>Batsmen (Min 6): <strong>${bat}/6</strong></span>
+          <span>Bowlers (Min 6): <strong>${bowl}/6</strong></span>
+          <span>All-Round (Min 4): <strong>${ar}/4</strong></span>
+          <span>WK (Min 2): <strong>${wk}/2</strong></span>
+          <span>Foreign ✈️ (Max 8): <strong>${foreign}/8</strong></span>
         </div>
         <ul class="team-roster-list">${rowsHtml}</ul>
       </section>
@@ -634,4 +638,26 @@ function connectWebSocket() {
   ws.addEventListener('close', () => setTimeout(connectWebSocket, 2000));
 }
 
+async function hydrateFromRest() {
+  try {
+    localStorage.setItem('apl_room_code', state.roomCode);
+    const res = await fetch(`/api/rooms/${encodeURIComponent(state.roomCode)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.serverNow) state.serverOffsetMs = data.serverNow - Date.now();
+    const r = data.room;
+    state.roomCode = r.code;
+    state.roomName = r.name;
+    state.purseLakhs = r.purseLakhs || 10000;
+    state.featuredLotId = r.featuredLotId || null;
+    state.participants = r.participants || [];
+    state.lots = r.lots || [];
+    state.activeConnections = data.activeConnections || 1;
+    renderAll();
+  } catch {
+    // WebSocket init will still hydrate
+  }
+}
+
+hydrateFromRest();
 connectWebSocket();

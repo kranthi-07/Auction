@@ -324,6 +324,7 @@ function renderTeamsModal() {
       const spent = t.players.reduce((s, l) => s + (l.status === 'sold' ? (l.soldAmount || l.currentBid) : l.currentBid), 0);
       const rem = Math.max(0, state.purseLakhs - spent);
       const bat = t.players.filter((l) => ['Batsmen', 'Marquee', 'Wicketkeepers'].includes(l.category)).length;
+      const wk = t.players.filter((l) => l.category === 'Wicketkeepers').length;
       const bowl = t.players.filter((l) => ['Fast Bowlers', 'Spinners'].includes(l.category)).length;
       const ar = t.players.filter((l) => l.category === 'All-Rounders').length;
       const foreign = t.players.filter((l) => l.country && l.country !== 'India').length;
@@ -364,10 +365,11 @@ function renderTeamsModal() {
             </div>
           </div>
           <div class="team-roster-reqs">
-            <span>Bat/WK: <strong>${bat}/6</strong></span>
-            <span>Bowl: <strong>${bowl}/6</strong></span>
-            <span>All-Round: <strong>${ar}/4</strong></span>
-            <span>Foreign ✈️: <strong>${foreign}/8</strong></span>
+            <span>Batsmen (Min 6): <strong>${bat}/6</strong></span>
+            <span>Bowlers (Min 6): <strong>${bowl}/6</strong></span>
+            <span>All-Round (Min 4): <strong>${ar}/4</strong></span>
+            <span>WK (Min 2): <strong>${wk}/2</strong></span>
+            <span>Foreign ✈️ (Max 8): <strong>${foreign}/8</strong></span>
           </div>
           <ul class="team-roster-list">${rowsHtml}</ul>
         </section>
@@ -1287,7 +1289,33 @@ function connectWebSocket() {
   });
 }
 
+async function hydrateFromRest() {
+  try {
+    localStorage.setItem('apl_room_code', state.roomCode);
+    const res = await fetch(`/api/rooms/${encodeURIComponent(state.roomCode)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.serverNow) state.serverOffsetMs = data.serverNow - Date.now();
+    const r = data.room;
+    state.roomCode = r.code;
+    state.roomName = r.name;
+    state.purseLakhs = r.purseLakhs || 10000;
+    state.featuredLotId = r.featuredLotId || null;
+    state.participants = r.participants || [];
+    state.lots = r.lots || [];
+    state.networkUrls = data.networkUrls || [];
+    renderRoomHeader();
+    renderMetrics();
+    renderLiveStage();
+    renderSidebar();
+    renderCatalog();
+  } catch {
+    // WebSocket init will still hydrate
+  }
+}
+
 setupDialogBehavior();
 setupFormAriaSync();
 renderProfileBadge();
+hydrateFromRest();
 connectWebSocket();
