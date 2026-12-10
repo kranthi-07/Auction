@@ -133,7 +133,6 @@ startAuctionForm.addEventListener('submit', async (e) => {
       ? Number(document.getElementById('start-custom-bid').value)
       : Number(startBidPreset.value);
   const purseLakhs = Number(document.getElementById('start-purse').value);
-  const durationMinutes = Number(document.getElementById('start-duration').value);
 
   const profile = saveProfile('Auctioneer', username);
 
@@ -146,8 +145,7 @@ startAuctionForm.addEventListener('submit', async (e) => {
       teamName: 'Auctioneer',
       participantId: profile.bidderId,
       purseLakhs,
-      startingBidLakhs,
-      durationMinutes
+      startingBidLakhs
     })
   });
   const data = await res.json();

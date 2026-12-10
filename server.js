@@ -519,8 +519,8 @@ app.post('/api/rooms/:code/bid', (req, res) => {
   }
 
   const now = Date.now();
-  if (now >= lot.endsAt) {
-    return res.status(409).json({ error: 'Bidding has closed for this player.' });
+  if (lot.status === 'sold') {
+    return res.status(409).json({ error: 'This player has already been sold.' });
   }
 
   const minRequired = lot.bidCount === 0
@@ -529,7 +529,7 @@ app.post('/api/rooms/:code/bid', (req, res) => {
 
   if (amount < minRequired) {
     return res.status(400).json({
-      error: `Minimum bid is ${formatInrLakhs(minRequired)}.`,
+      error: `Bid must be at least ${formatInrLakhs(minRequired)}.`,
       minRequired
     });
   }
@@ -539,13 +539,6 @@ app.post('/api/rooms/:code/bid', (req, res) => {
   }
 
   const previousHighestBidderId = lot.highestBidderId;
-  let extended = false;
-
-  if (lot.endsAt - now <= ANTI_SNIPE_WINDOW_MS) {
-    lot.endsAt += ANTI_SNIPE_EXTENSION_MS;
-    lot.extendedCount = (lot.extendedCount || 0) + 1;
-    extended = true;
-  }
 
   const bidRecord = {
     id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -571,10 +564,10 @@ app.post('/api/rooms/:code/bid', (req, res) => {
     lot,
     latestBid: bidRecord,
     previousHighestBidderId,
-    extended
+    extended: false
   });
 
-  return res.status(201).json({ lot, extended, serverNow: now });
+  return res.status(201).json({ lot, extended: false, serverNow: now });
 });
 
 // Nominate / add a player to a room
@@ -665,13 +658,71 @@ app.post('/api/rooms/:code/stage', (req, res) => {
   if (!lot) {
     return res.status(404).json({ error: 'Player not found in room.' });
   }
-  if (lot.status !== 'sold') {
-    lot.endsAt = Date.now() + 5 * 60 * 1000; // 5-minute gavel timer per spotlighted player
-  }
   room.featuredLotId = lotId;
   saveRooms();
   broadcastToRoom(code, 'stage:update', { featuredLotId: lotId, lot });
   return res.json({ featuredLotId: lotId, lot });
+});
+
+// Auctioneer Undo: reverts a sale or pops the last bid on a player
+app.post('/api/rooms/:code/undo', (req, res) => {
+  const code = String(req.params.code || '').trim().toUpperCase();
+  const room = rooms.get(code);
+  if (!room) {
+    return res.status(404).json({ error: 'Auction room not found.' });
+  }
+
+  const lotId = String(req.body?.lotId || room.featuredLotId || '').trim();
+  const lot = room.lots.find((l) => l.id === lotId);
+  if (!lot) {
+    return res.status(404).json({ error: 'Player not found.' });
+  }
+
+  if (lot.status === 'sold') {
+    lot.status = 'live';
+    delete lot.soldTo;
+    delete lot.soldAmount;
+    delete lot.soldColor;
+    const topBid = lot.bids?.[0];
+    if (topBid) {
+      lot.currentBid = topBid.amount;
+      lot.highestBidderId = topBid.bidderId;
+      lot.highestBidderName = topBid.bidderName;
+      lot.highestBidderColor = topBid.teamColor || null;
+    } else {
+      lot.currentBid = lot.startingBid;
+      lot.highestBidderId = null;
+      lot.highestBidderName = 'Awaiting Paddle';
+      lot.highestBidderColor = null;
+    }
+    room.featuredLotId = lot.id;
+    saveRooms();
+    broadcastToRoom(code, 'lot:undone', { lot, featuredLotId: lot.id, action: 'sale-reverted' });
+    return res.json({ lot, action: 'sale-reverted' });
+  }
+
+  if (!lot.bids || lot.bids.length === 0) {
+    return res.status(400).json({ error: 'Nothing to undo for this player.' });
+  }
+
+  lot.bids.shift();
+  lot.bidCount = lot.bids.length;
+  const prevBid = lot.bids[0];
+  if (prevBid) {
+    lot.currentBid = prevBid.amount;
+    lot.highestBidderId = prevBid.bidderId;
+    lot.highestBidderName = prevBid.bidderName;
+    lot.highestBidderColor = prevBid.teamColor || null;
+  } else {
+    lot.currentBid = lot.startingBid;
+    lot.highestBidderId = null;
+    lot.highestBidderName = 'Awaiting Paddle';
+    lot.highestBidderColor = null;
+  }
+
+  saveRooms();
+  broadcastToRoom(code, 'lot:undone', { lot, featuredLotId: room.featuredLotId, action: 'bid-reverted' });
+  return res.json({ lot, action: 'bid-reverted' });
 });
 
 // Auctioneer assigns/sells a player to a specific team

@@ -54,9 +54,9 @@ function getServerNow() {
 }
 
 function getMinIncrement(currentBidLakhs) {
-  if (currentBidLakhs < 200) return 10;
+  if (currentBidLakhs < 100) return 10;
   if (currentBidLakhs < 500) return 25;
-  if (currentBidLakhs < 1000) return 50;
+  if (currentBidLakhs < 1500) return 50;
   return 100;
 }
 
@@ -98,6 +98,26 @@ const COUNTRY_FLAGS = {
 function getCountryBadge(country = 'India') {
   const flag = COUNTRY_FLAGS[country] || '🏳️';
   return country !== 'India' ? `✈️ ${flag} ${country}` : `${flag} ${country}`;
+}
+
+function renderStatsGrid(statsStr = '', compact = false) {
+  const parts = String(statsStr || '')
+    .split('•')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return '';
+  const items = compact ? parts.slice(0, 3) : parts;
+  return `<div class="stat-chip-grid ${compact ? 'is-compact' : ''}">${items
+    .map((part) => {
+      const colonIdx = part.indexOf(':');
+      if (colonIdx > 0) {
+        const label = part.slice(0, colonIdx).trim();
+        const val = part.slice(colonIdx + 1).trim();
+        return `<div class="stat-chip"><span class="stat-chip-label">${escapeHtml(label)}</span><strong class="stat-chip-val">${escapeHtml(val)}</strong></div>`;
+      }
+      return `<div class="stat-chip"><strong class="stat-chip-val">${escapeHtml(part)}</strong></div>`;
+    })
+    .join('')}</div>`;
 }
 
 function escapeHtml(str) {
@@ -448,6 +468,7 @@ function renderLiveStage() {
           <span>ON THE AUCTION BLOCK • PLAYER #${escapeHtml(lot.lotNumber)}</span>
         </div>
         <div class="stage-controls">
+          <button type="button" class="secondary-btn compact-stage-btn" data-stage-action="undo" title="Undo last bid or sale">Undo ↩</button>
           <button type="button" class="secondary-btn compact-stage-btn" data-stage-action="prev">← Prev</button>
           <button type="button" class="accent-btn compact-stage-btn" data-stage-action="shuffle">Shuffle Next 🔀</button>
         </div>
@@ -465,7 +486,7 @@ function renderLiveStage() {
             <span class="role-pill">${escapeHtml(getCountryBadge(lot.country || 'India'))}</span>
           </div>
           <h2 class="stage-player-name">${escapeHtml(lot.title)}</h2>
-          <p class="stage-stats">${escapeHtml(lot.stats || lot.subtitle)}</p>
+          ${renderStatsGrid(lot.stats || lot.subtitle)}
 
           <div class="stage-ticker">
             <span class="stage-ticker-label">Recent Paddles:</span>
@@ -514,9 +535,9 @@ function renderLiveStage() {
               <div class="stage-big-price">${formatMoney(lot.soldAmount || lot.currentBid)}</div>
             </div>
             <div class="timer-box">
-              <span class="bid-amount-label">Gavel Timer</span>
-              <div class="stage-timer ${isUrgent ? 'is-urgent' : ''}" data-timer-lot="${escapeHtml(lot.id)}">
-                ${lot.status === 'sold' ? 'SOLD' : formatCountdown(remaining)}
+              <span class="bid-amount-label">Status</span>
+              <div class="stage-timer">
+                ${lot.status === 'sold' ? 'SOLD' : 'LIVE'}
               </div>
             </div>
           </div>
@@ -534,6 +555,8 @@ function getFilteredLots() {
   const q = state.searchQuery.trim().toLowerCase();
 
   const filtered = state.lots.filter((lot) => {
+    if (lot.status === 'sold') return false;
+
     if (state.selectedCategory === 'Watchlist') {
       if (!state.watchlist.has(lot.id)) return false;
     } else if (state.selectedCategory !== 'All' && lot.category !== state.selectedCategory) {
@@ -606,7 +629,7 @@ function renderCatalog() {
               <span class="cap-inline">${escapeHtml(getCountryBadge(lot.country || 'India'))}</span>
             </div>
             <h2 class="lot-title">${escapeHtml(lot.title)}</h2>
-            <p class="lot-subtitle">${escapeHtml(lot.stats || lot.subtitle)}</p>
+            ${renderStatsGrid(lot.stats || lot.subtitle, true)}
           </div>
 
           <div class="lot-footer">
@@ -616,8 +639,8 @@ function renderCatalog() {
                 <span class="bid-amount-value">${formatMoney(lot.soldAmount || lot.currentBid)}</span>
               </div>
               <div class="timer-box">
-                <div class="timer-value ${isUrgent ? 'is-urgent' : ''}" data-timer-lot="${escapeHtml(lot.id)}">
-                  ${lot.status === 'sold' ? 'SOLD' : formatCountdown(remaining)}
+                <div class="timer-value">
+                  ${lot.status === 'sold' ? 'SOLD' : `${lot.bidCount} ${lot.bidCount === 1 ? 'Bid' : 'Bids'}`}
                 </div>
                 <div class="reserve-pill ${lot.bidCount > 0 || lot.status === 'sold' ? 'is-met' : ''}">
                   ${lot.status === 'sold' ? `To: ${escapeHtml(lot.soldTo)}` : escapeHtml(lot.highestBidderName)}
@@ -677,8 +700,8 @@ function renderLotDialog(lot) {
       <div class="dossier-card">
         <h2>Scouting Dossier &amp; Career Stats</h2>
         <p>${escapeHtml(lot.subtitle)}</p>
-        <p><strong>Key Stats:</strong> ${escapeHtml(lot.stats || 'Verified IPL Pool')}</p>
-        <p><strong>Status:</strong> ${escapeHtml(lot.condition)}</p>
+        ${renderStatsGrid(lot.stats || 'Verified IPL Pool')}
+        <p style="margin-block-start: 0.75rem;"><strong>Status:</strong> ${escapeHtml(lot.condition)}</p>
         <p><strong>Base Price:</strong> ${formatMoney(lot.startingBid)}</p>
       </div>
     </div>
@@ -694,11 +717,10 @@ function renderLotDialog(lot) {
             </span>
           </div>
           <div class="timer-box">
-            <span class="bid-amount-label">Gavel Countdown</span>
-            <div class="timer-value ${isUrgent ? 'is-urgent' : ''}" data-timer-lot="${escapeHtml(lot.id)}">
-              ${lot.status === 'sold' ? 'SOLD' : formatCountdown(remaining)}
+            <span class="bid-amount-label">Status</span>
+            <div class="timer-value">
+              ${lot.status === 'sold' ? 'SOLD' : 'LIVE'}
             </div>
-            ${lot.extendedCount > 0 ? `<span class="reserve-pill">Extended ×${lot.extendedCount}</span>` : ''}
           </div>
         </div>
       </div>
@@ -789,16 +811,7 @@ function renderNetworkUrls() {
     .join('');
 }
 
-setInterval(() => {
-  const now = getServerNow();
-  for (const el of document.querySelectorAll('[data-timer-lot]')) {
-    const lot = state.lots.find((l) => l.id === el.dataset.timerLot);
-    if (!lot) continue;
-    const remaining = lot.endsAt - now;
-    el.textContent = formatCountdown(remaining);
-    el.classList.toggle('is-urgent', remaining > 0 && remaining <= 120_000);
-  }
-}, 1000);
+// Live stage interactions (no timer interval needed)
 
 copyRoomCodeBtn.addEventListener('click', async () => {
   try {
@@ -852,6 +865,18 @@ liveStageEl?.addEventListener('click', async (e) => {
   if (navBtn && state.lots.length > 0) {
     const action = navBtn.dataset.stageAction;
     const current = getFeaturedLot();
+
+    if (action === 'undo' && current) {
+      const res = await fetch(`/api/rooms/${encodeURIComponent(state.roomCode)}/undo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lotId: current.id })
+      });
+      const data = await res.json();
+      if (!res.ok) showToast(data.error || 'Nothing to undo.', 'outbid');
+      else showToast(`Undid last action on ${data.lot.title}.`, 'info');
+      return;
+    }
 
     if (action === 'shuffle') {
       await fetch(`/api/rooms/${encodeURIComponent(state.roomCode)}/stage`, {
@@ -1081,14 +1106,22 @@ function connectWebSocket() {
         break;
 
       case 'lot:updated': {
-        const { lot, previousHighestBidderId, latestBid, extended } = msg.payload;
+        const { lot, previousHighestBidderId, latestBid } = msg.payload;
         updateLotInState(lot);
         showTopBidBanner(latestBid.bidderName, latestBid.amount, lot.title, latestBid.teamColor);
         if (previousHighestBidderId === state.profile.bidderId && latestBid.bidderId !== state.profile.bidderId) {
           showToast(`Outbid on ${lot.title}! ${latestBid.bidderName} bid ${formatMoney(latestBid.amount)}.`, 'outbid');
-        } else if (extended && latestBid.bidderId !== state.profile.bidderId) {
-          showToast(`Gavel extended +1m for ${lot.title}.`, 'info');
+        } else {
+          showToast(`${latestBid.bidderName} bid ${formatMoney(latestBid.amount)} on ${lot.title}.`, 'success');
         }
+        break;
+      }
+
+      case 'lot:undone': {
+        const { lot, featuredLotId } = msg.payload;
+        state.featuredLotId = featuredLotId || state.featuredLotId;
+        updateLotInState(lot);
+        showToast(`Undid last action on ${lot.title}.`, 'info');
         break;
       }
 

@@ -428,18 +428,33 @@ export const IPL_PLAYERS = RAW_PLAYERS.map((row, idx) => {
 });
 
 /**
- * Generates initial live auction lots for a room: includes MS Dhoni, all top Capped
- * marquee/international stars, and featured Uncapped talents.
+ * Generates initial live auction lots for a room: mixes players from ALL countries
+ * (India, Australia, England, South Africa, New Zealand, West Indies, Afghanistan,
+ * Sri Lanka, Bangladesh, Zimbabwe, Ireland) across Capped & Uncapped tiers.
  */
 export function createRoomLots(now = Date.now(), options = {}) {
   const min = 60 * 1000;
   const customStart = Number(options.startingBidLakhs) || 0;
   const durationMin = Math.min(Math.max(Number(options.durationMinutes) || 5, 1), 180);
 
-  // Include top 40 players (MS Dhoni + all major Capped stars + top Uncapped + 2023 stars)
-  const cappedTop = IPL_PLAYERS.filter((p) => p.capped).slice(0, 36);
-  const uncappedTop = IPL_PLAYERS.filter((p) => !p.capped).slice(0, 8);
-  const selected = [...cappedTop, ...uncappedTop];
+  // Group players by country so we interleave all countries evenly
+  const byCountry = new Map();
+  for (const p of IPL_PLAYERS) {
+    if (!byCountry.has(p.country)) byCountry.set(p.country, []);
+    byCountry.get(p.country).push(p);
+  }
+
+  const selected = [];
+  const countryQueues = [...byCountry.values()];
+  let round = 0;
+  while (selected.length < 56 && round < 20) {
+    for (const q of countryQueues) {
+      if (q[round] && selected.length < 56) {
+        selected.push(q[round]);
+      }
+    }
+    round += 1;
+  }
 
   return selected.map((p, order) => {
     const startBid = customStart > 0 ? Math.max(customStart, p.basePrice) : p.basePrice;
@@ -474,8 +489,8 @@ export function createRoomLots(now = Date.now(), options = {}) {
 }
 
 export function getMinIncrement(currentBidLakhs) {
-  if (currentBidLakhs < 200) return 10;
-  if (currentBidLakhs < 500) return 25;
-  if (currentBidLakhs < 1000) return 50;
-  return 100;
+  if (currentBidLakhs < 100) return 10;   // Under ₹1 Cr: +10 Lakhs
+  if (currentBidLakhs < 500) return 25;   // ₹1 Cr – ₹5 Cr: +0.25 Cr (25 Lakhs)
+  if (currentBidLakhs < 1500) return 50;  // ₹5 Cr – ₹15 Cr: +50 Lakhs
+  return 100;                             // ₹15 Cr+: +1 Cr (100 Lakhs)
 }

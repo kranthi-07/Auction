@@ -135,13 +135,45 @@
           </div>
           <ul class="rules-list-items sidebar-rules">
             <li><strong>Squad Target:</strong> Min 6 Batsmen/WK, 6 Bowlers, 4 All-Rounders, up to 8 Foreign (✈️) &amp; 4 Substitutions.</li>
-            <li><strong>Increments:</strong> +₹10L (&lt;₹2Cr), +₹25L (₹2–5Cr), +₹50L (₹5–10Cr), +₹1Cr (₹10Cr+).</li>
-            <li><strong>Gavel Protection:</strong> Bids in the final 60s extend the timer by +1 minute.</li>
+            <li><strong>Increments:</strong> +₹10L (&lt;₹1Cr), +₹0.25Cr (₹1–5Cr), +₹50L (₹5–15Cr), +₹1Cr (₹15Cr+).</li>
           </ul>
         </section>
       </aside>
     </div>
   </main>
+
+  <!-- Manual Bid Amount Popup (+ icon) -->
+  <dialog id="manual-bid-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="manual-bid-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">CUSTOM BID</span>
+        <h1 id="manual-bid-title" class="modal-title">Enter Manual Bid Amount</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close manual bid popup">✕</button>
+      </form>
+    </div>
+
+    <form id="manual-bid-form" class="modal-form" novalidate>
+      <p class="form-intro" id="manual-bid-min-hint">Minimum required bid: ₹0</p>
+      <div class="field-row">
+        <div class="field">
+          <label for="manual-bid-amount">Bid Amount</label>
+          <input type="number" id="manual-bid-amount" min="0.1" step="0.05" required autofocus>
+        </div>
+        <div class="field">
+          <label for="manual-bid-unit">Unit</label>
+          <select id="manual-bid-unit">
+            <option value="lakhs">Lakhs (L)</option>
+            <option value="crores">Crores (Cr)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">Place Manual Bid</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 

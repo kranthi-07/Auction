@@ -108,8 +108,8 @@
             <li><strong>Auctioneer Role:</strong> You host the main auction floor impartially without representing any franchise team.</li>
             <li><strong>Franchise Purse Cap:</strong> Teams operate under a ₹80 Cr – ₹120 Cr salary cap across the auction.</li>
             <li><strong>Capped &amp; Uncapped Tiers:</strong> Capped stars open at ₹75 L – ₹2.00 Cr; uncapped players open at ₹20 L – ₹50 L.</li>
-            <li><strong>Bid Increment Schedule:</strong> +₹10 L (under ₹2 Cr), +₹25 L (₹2–5 Cr), +₹50 L (₹5–10 Cr), +₹1.00 Cr (₹10 Cr+).</li>
-            <li><strong>Gavel Anti-Sniping:</strong> Any bid in the final 60 seconds extends the timer by 1 minute for all connected teams.</li>
+            <li><strong>Bid Increment Schedule:</strong> +₹10 L (under ₹1 Cr), +₹0.25 Cr (₹1–5 Cr), +₹50 L (₹5–15 Cr), +₹1.00 Cr (₹15 Cr+).</li>
+            <li><strong>Auctioneer Control:</strong> The Auctioneer controls the stage, shuffles players, undoes mistakes, and finalizes each sale.</li>
           </ul>
           <label class="checkbox-row">
             <input type="checkbox" id="accept-rules-checkbox" required checked>
@@ -144,19 +144,13 @@
           <input type="number" id="start-custom-bid" min="20" step="10" value="100">
         </div>
 
-        <div class="field-row">
-          <div class="field">
-            <label for="start-purse">Franchise Purse</label>
-            <select id="start-purse">
-              <option value="10000">₹100.00 Cr (Standard)</option>
-              <option value="12000">₹120.00 Cr (Mega Auction)</option>
-              <option value="8000">₹80.00 Cr (Compact)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="start-duration">Lot Timer (Minutes)</label>
-            <input type="number" id="start-duration" value="5" min="1" max="180" required>
-          </div>
+        <div class="field">
+          <label for="start-purse">Franchise Purse</label>
+          <select id="start-purse">
+            <option value="10000">₹100.00 Cr (Standard)</option>
+            <option value="12000">₹120.00 Cr (Mega Auction)</option>
+            <option value="8000">₹80.00 Cr (Compact)</option>
+          </select>
         </div>
 
         <div class="modal-actions">

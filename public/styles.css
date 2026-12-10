@@ -1995,18 +1995,42 @@ dialog::backdrop {
 }
 
 .top-bid-banner {
+  position: fixed;
+  inset-block-start: 78px;
+  inset-inline: 0;
+  margin-inline: auto;
+  z-index: 70;
+  max-inline-size: min(92vw, 620px);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  padding: 0.75rem 1.25rem;
-  margin-block-end: 1.15rem;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1.5px solid var(--banner-color, var(--accent));
-  border-inline-start: 6px solid var(--banner-color, var(--accent));
-  box-shadow: var(--shadow-sm);
+  padding: 0.8rem 1.35rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--banner-color, var(--accent));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
   font-size: 0.94rem;
+}
+
+.top-bid-banner[hidden] {
+  display: none;
+}
+
+.stage-bid-plus-row {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  gap: 0.55rem;
+}
+
+.plus-bid-btn {
+  min-block-size: 44px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .top-bid-banner.is-animating {
@@ -2042,4 +2066,69 @@ dialog::backdrop {
     grid-template-columns: 1fr;
     min-block-size: auto;
   }
+}
+
+/* === Visual Player Stat Chips & Bottom-Right Toast Visibility === */
+.stat-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block: 0.45rem 0.65rem;
+}
+
+.stat-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  min-inline-size: 72px;
+}
+
+.stat-chip-grid.is-compact .stat-chip {
+  padding: 0.25rem 0.5rem;
+  min-inline-size: 58px;
+}
+
+.stat-chip-label {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat-chip-val {
+  font-size: 0.86rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.stat-chip-grid.is-compact .stat-chip-val {
+  font-size: 0.78rem;
+}
+
+@keyframes toastSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-region {
+  z-index: 90;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  animation: toastSlideUp 0.24s ease-out;
 }
