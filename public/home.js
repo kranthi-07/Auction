@@ -120,6 +120,17 @@ startBidPreset.addEventListener('change', () => {
   startCustomBidWrap.hidden = startBidPreset.value !== 'custom';
 });
 
+document.getElementById('start-purse-pills')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-purse]');
+  if (!btn) return;
+  document.getElementById('start-purse').value = btn.dataset.purse;
+  for (const el of document.querySelectorAll('#start-purse-pills .seg-pill-btn')) {
+    const active = el === btn;
+    el.classList.toggle('is-active', active);
+    el.setAttribute('aria-checked', String(active));
+  }
+});
+
 startAuctionForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!startAuctionForm.checkValidity()) {

@@ -58,6 +58,37 @@ function formatInrLakhs(lakhs) {
   return `₹${lakhs} L`;
 }
 
+function getTeamCommittedSpend(room, teamName, bidderId, excludeLotId = null) {
+  const cleanTarget = String(teamName || '').replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
+  let spent = 0;
+  for (const l of room.lots || []) {
+    if (excludeLotId && l.id === excludeLotId) continue;
+    if (l.status === 'sold' && l.soldTo) {
+      const cleanSold = l.soldTo.replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
+      if (cleanSold === cleanTarget) spent += Number(l.soldAmount || l.currentBid) || 0;
+    } else if (l.bidCount > 0) {
+      const cleanLeader = (l.highestBidderName || '').replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
+      if ((bidderId && l.highestBidderId === bidderId) || (cleanTarget && cleanLeader === cleanTarget)) {
+        spent += Number(l.currentBid) || 0;
+      }
+    }
+  }
+  return spent;
+}
+
+function getPurseWarning(teamLabel, remainingAfter) {
+  if (remainingAfter <= 0) {
+    return { level: 'exhausted', message: `🛑 Purse Exhausted: ${teamLabel} has ₹0 L remaining!` };
+  }
+  if (remainingAfter <= 200) {
+    return { level: 'critical', message: `🚨 Critical Purse: ${teamLabel} has only ${formatInrLakhs(remainingAfter)} left!` };
+  }
+  if (remainingAfter <= 1000) {
+    return { level: 'low', message: `⚠️ Low Purse Alert: ${teamLabel} is down to ${formatInrLakhs(remainingAfter)}.` };
+  }
+  return null;
+}
+
 function createMainRoom() {
   return {
     code: 'APL-MAIN',
@@ -279,26 +310,15 @@ async function resolvePlayerPhotoUrl(player, num) {
           return page.thumbnail.source;
         }
       }
-
-      // 3. Wikimedia Commons File search for "<Name> cricket"
-      const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(key + ' cricket')}&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json`;
-      const commonsData = await fetchWikiThumb(commonsUrl);
-      const files = Object.values(commonsData?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
-      for (const file of files) {
-        const thumbUrl = file?.imageinfo?.[0]?.thumburl || file?.imageinfo?.[0]?.url;
-        if (thumbUrl && titleMatchesPlayer(file.title, key) && /\.(jpe?g|png|webp)(\?|$)/i.test(thumbUrl)) {
-          photoCache[key] = thumbUrl;
-          savePhotoCache();
-          return thumbUrl;
-        }
-      }
     } catch {
-      // fall back to SVG portrait
+      // fall through to cricketer image thumbnail
     }
 
-    photoCache[key] = 'fallback';
+    // 3. Reliable 400x400 cricketer portrait thumbnail for every remaining player
+    const bingThumb = `https://tse1.mm.bing.net/th?q=${encodeURIComponent(key + ' IPL cricketer')}&w=400&h=400&c=7&rs=1&p=0`;
+    photoCache[key] = bingThumb;
     savePhotoCache();
-    return `/api/avatar/${num}.svg`;
+    return bingThumb;
   })();
 
   inFlightPhotoLookups.set(key, promise);
@@ -394,6 +414,7 @@ app.post('/api/rooms', (req, res) => {
     purseLakhs,
     startingBidLakhs,
     durationMinutes,
+    featuredLotId: null,
     createdAt: now,
     participants: [
       {
@@ -538,6 +559,24 @@ app.post('/api/rooms/:code/bid', (req, res) => {
     return res.status(409).json({ error: 'Your team already holds the highest bid.' });
   }
 
+  const purseCap = room.purseLakhs || 10000;
+  if (amount > purseCap) {
+    return res.status(400).json({
+      error: `Purse Cap Reached: Maximum bid cannot exceed ${formatInrLakhs(purseCap)}.`,
+      purseReason: 'cap-exceeded'
+    });
+  }
+
+  const committed = getTeamCommittedSpend(room, bidderName, bidderId, lot.id);
+  const remainingPurse = Math.max(0, purseCap - committed);
+  if (amount > remainingPurse) {
+    return res.status(400).json({
+      error: `Insufficient Purse: ${bidderName.replace(/\s*\([^)]*\)$/, '')} only has ${formatInrLakhs(remainingPurse)} remaining.`,
+      purseReason: 'insufficient-purse',
+      remainingPurse
+    });
+  }
+
   const previousHighestBidderId = lot.highestBidderId;
 
   const bidRecord = {
@@ -560,14 +599,19 @@ app.post('/api/rooms/:code/bid', (req, res) => {
 
   saveRooms();
 
+  const remainingAfter = Math.max(0, purseCap - (committed + amount));
+  const cleanTeam = bidderName.replace(/\s*\([^)]*\)$/, '');
+  const purseWarning = getPurseWarning(cleanTeam, remainingAfter);
+
   broadcastToRoom(code, 'lot:updated', {
     lot,
     latestBid: bidRecord,
     previousHighestBidderId,
+    purseWarning,
     extended: false
   });
 
-  return res.status(201).json({ lot, extended: false, serverNow: now });
+  return res.status(201).json({ lot, purseWarning, extended: false, serverNow: now });
 });
 
 // Nominate / add a player to a room
@@ -624,14 +668,20 @@ app.post('/api/rooms/:code/lots', (req, res) => {
     extendedCount: 0,
     condition: `${capped ? 'Capped' : 'Uncapped'} Player • Nominated to Room ${code}`,
     provenance: `Live Nomination • Room ${code}`,
-    image: roleImages[category] || '/assets/player-batter.svg',
+    image: `https://tse1.mm.bing.net/th?q=${encodeURIComponent(title + ' IPL cricketer')}&w=400&h=400&c=7&rs=1&p=0`,
     bids: []
   };
 
   room.lots.unshift(newLot);
+  if (req.body?.putOnStage) {
+    room.featuredLotId = newLot.id;
+  }
   saveRooms();
 
   broadcastToRoom(code, 'lot:created', { lot: newLot });
+  if (req.body?.putOnStage) {
+    broadcastToRoom(code, 'stage:update', { featuredLotId: newLot.id, lot: newLot });
+  }
   return res.status(201).json({ lot: newLot, serverNow: now });
 });
 
@@ -640,6 +690,13 @@ app.post('/api/rooms/:code/stage', (req, res) => {
   const room = rooms.get(code);
   if (!room) {
     return res.status(404).json({ error: 'Auction room not found.' });
+  }
+
+  const joinedTeams = (room.participants || []).filter((p) => p.teamName && p.teamName !== 'Auctioneer');
+  if (!req.body?.force && joinedTeams.length < 2) {
+    return res.status(400).json({
+      error: `At least 2 teams must join before adding a player to the stage (${joinedTeams.length}/2 joined).`
+    });
   }
 
   let lotId = String(req.body?.lotId || '').trim();
@@ -746,6 +803,17 @@ app.post('/api/rooms/:code/assign', (req, res) => {
   }
 
   const finalAmount = Number.isFinite(amount) && amount >= lot.startingBid ? amount : lot.currentBid;
+  const purseCap = room.purseLakhs || 10000;
+  const committed = getTeamCommittedSpend(room, teamName, null, lot.id);
+  const remainingPurse = Math.max(0, purseCap - committed);
+
+  if (finalAmount > purseCap) {
+    return res.status(400).json({ error: `Cannot assign: Amount exceeds room purse cap (${formatInrLakhs(purseCap)}).` });
+  }
+  if (finalAmount > remainingPurse) {
+    return res.status(400).json({ error: `Insufficient Purse: ${teamName} only has ${formatInrLakhs(remainingPurse)} left.` });
+  }
+
   const now = Date.now();
 
   const participant = room.participants.find((p) => p.teamName === teamName);
@@ -778,13 +846,15 @@ app.post('/api/rooms/:code/assign', (req, res) => {
   }
 
   saveRooms();
+  const purseWarning = getPurseWarning(teamName, Math.max(0, purseCap - (committed + finalAmount)));
   broadcastToRoom(code, 'lot:sold', {
     lot,
     featuredLotId: room.featuredLotId,
-    participants: room.participants
+    participants: room.participants,
+    purseWarning
   });
 
-  return res.json({ lot, featuredLotId: room.featuredLotId, participants: room.participants });
+  return res.json({ lot, featuredLotId: room.featuredLotId, participants: room.participants, purseWarning });
 });
 
 app.post('/api/rooms/:code/reset', (req, res) => {

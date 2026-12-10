@@ -123,6 +123,13 @@ function isMyTeamLot(lot) {
   return lot.highestBidderId === state.profile.bidderId || (lot.highestBidderName || '').toLowerCase().includes(myTeam);
 }
 
+function getMyRemainingPurse(excludeLotId = null) {
+  const spent = state.lots
+    .filter((l) => l.id !== excludeLotId && isMyTeamLot(l))
+    .reduce((sum, l) => sum + (l.status === 'sold' ? (l.soldAmount || l.currentBid) : l.currentBid), 0);
+  return Math.max(0, state.purseLakhs - spent);
+}
+
 function getTeamSpendMap() {
   const map = new Map();
   for (const p of state.participants) {
@@ -151,7 +158,8 @@ function renderTeamDashboard() {
   document.getElementById('team-header-name').textContent = state.profile.teamName.toUpperCase();
   document.getElementById('team-room-subtitle').textContent = state.roomName;
   document.getElementById('active-room-code').textContent = state.roomCode;
-  document.getElementById('bidder-badge-text').textContent = state.profile.teamName;
+  const badgeEl = document.getElementById('bidder-badge-text');
+  if (badgeEl) badgeEl.textContent = state.profile.teamName;
   document.getElementById('your-team-title').textContent = state.profile.teamName;
   document.getElementById('device-count').textContent = `${state.activeConnections} online`;
 
@@ -225,13 +233,35 @@ function renderTeamDashboard() {
 }
 
 function renderLiveStage() {
-  const lot = state.lots.find((l) => l.id === state.featuredLotId) || state.lots.find((l) => l.status !== 'sold') || state.lots[0];
+  const lot = state.featuredLotId ? state.lots.find((l) => l.id === state.featuredLotId) : null;
   const stageEl = document.getElementById('team-live-stage');
-  if (!lot) { stageEl.innerHTML = ''; return; }
+  if (!lot) {
+    const teamCount = state.participants.filter((p) => p.teamName && p.teamName !== 'Auctioneer').length;
+    stageEl.innerHTML = `
+      <div class="stage-card stage-lobby-card">
+        <div class="stage-header-bar">
+          <div class="stage-live-tag">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>PRE-AUCTION LOBBY • ROOM ${escapeHtml(state.roomCode)}</span>
+          </div>
+          <span class="cap-badge is-capped">${teamCount} Teams Joined</span>
+        </div>
+        <div class="stage-lobby-body">
+          <h2>Waiting for Auctioneer to Start the First Player</h2>
+          <p>
+            Your franchise is connected! Once at least <strong>2 teams</strong> have joined and the Auctioneer clicks <strong>Shuffle First Player</strong>, the live player will appear here automatically.
+          </p>
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   const isSold = lot.status === 'sold';
   const isLeading = lot.highestBidderId === state.profile.bidderId;
   const nextMin = getNextMinBid(lot);
+  const myRemaining = getMyRemainingPurse(lot.id);
+  const exceedsPurse = !isSold && !isLeading && nextMin > myRemaining;
 
   const teamPillText = lot.status === 'sold'
     ? `Auctioned to: ${stripUser(lot.soldTo)}`
@@ -278,13 +308,14 @@ function renderLiveStage() {
           </div>
 
           <div class="stage-bid-plus-row">
-            <button type="button" class="primary-btn stage-bid-btn" data-bid="${nextMin}" ${isSold || isLeading ? 'disabled' : ''}>
-              ${isSold ? 'Sold' : isLeading ? 'You Lead' : `Bid ${formatMoney(nextMin)}`}
+            <button type="button" class="primary-btn stage-bid-btn" data-bid="${nextMin}" ${isSold || isLeading || exceedsPurse ? 'disabled' : ''}>
+              ${isSold ? 'Sold' : isLeading ? 'You Lead' : exceedsPurse ? 'Purse Limit Reached' : `Bid ${formatMoney(nextMin)}`}
             </button>
-            <button type="button" class="secondary-btn plus-bid-btn" data-open-manual-bid="1" aria-label="Enter manual bid amount" title="Enter manual bid amount" ${isSold || isLeading ? 'disabled' : ''}>
+            <button type="button" class="secondary-btn plus-bid-btn" data-open-manual-bid="1" aria-label="Enter manual bid amount" title="Enter manual bid amount" ${isSold || isLeading || exceedsPurse ? 'disabled' : ''}>
               +
             </button>
           </div>
+          ${exceedsPurse ? `<p class="anti-snipe-note" style="color: var(--urgent); font-weight: 600;">⚠️ Insufficient Purse: You have ${formatMoney(myRemaining)} remaining (next bid requires ${formatMoney(nextMin)}).</p>` : ''}
         </div>
       </div>
     </div>
@@ -401,9 +432,22 @@ manualBidForm?.addEventListener('submit', async (e) => {
   const unit = manualBidUnitSelect.value;
   const amountLakhs = unit === 'crores' ? Math.round(rawVal * 100) : Math.round(rawVal);
   const minReq = getNextMinBid(lot);
+  const myRemaining = getMyRemainingPurse(lot.id);
 
   if (!Number.isFinite(amountLakhs) || amountLakhs < minReq) {
     alert(`Invalid bid! Amount must be at least ${formatMoney(minReq)} (${minReq} Lakhs).`);
+    return;
+  }
+  if (amountLakhs > state.purseLakhs) {
+    const msg = `Purse Cap Exceeded! Maximum allowed purse is ${formatMoney(state.purseLakhs)}.`;
+    alert(msg);
+    showToast(msg, 'outbid');
+    return;
+  }
+  if (amountLakhs > myRemaining) {
+    const msg = `Insufficient Purse! You only have ${formatMoney(myRemaining)} remaining.`;
+    alert(msg);
+    showToast(msg, 'outbid');
     return;
   }
 
@@ -425,6 +469,93 @@ document.getElementById('your-players-grid').addEventListener('click', (e) => {
   }
   localStorage.setItem(`apl_subs_${state.roomCode}`, JSON.stringify([...state.substitutions]));
   renderTeamDashboard();
+});
+
+function renderTeamsModal() {
+  const body = document.getElementById('teams-squads-body');
+  if (!body) return;
+  const teamsMap = new Map();
+  for (const p of state.participants) {
+    if (p.teamName && p.teamName !== 'Auctioneer') {
+      teamsMap.set(p.teamName, { teamName: p.teamName, color: p.teamColor || '#1d4ed8', players: [] });
+    }
+  }
+  for (const lot of state.lots) {
+    const owner = lot.status === 'sold' ? stripUser(lot.soldTo) : (lot.bidCount > 0 ? stripUser(lot.highestBidderName) : null);
+    if (owner && owner !== 'Awaiting Paddle') {
+      if (!teamsMap.has(owner)) {
+        teamsMap.set(owner, { teamName: owner, color: lot.soldColor || lot.highestBidderColor || '#1d4ed8', players: [] });
+      }
+      teamsMap.get(owner).players.push(lot);
+    }
+  }
+  const teams = [...teamsMap.values()];
+  if (teams.length === 0) {
+    body.innerHTML = '<div class="empty-state"><p>No teams have joined or placed bids yet.</p></div>';
+    return;
+  }
+  body.innerHTML = teams.map((t) => {
+    const spent = t.players.reduce((s, l) => s + (l.status === 'sold' ? (l.soldAmount || l.currentBid) : l.currentBid), 0);
+    const rem = Math.max(0, state.purseLakhs - spent);
+    const bat = t.players.filter((l) => ['Batsmen', 'Marquee', 'Wicketkeepers'].includes(l.category)).length;
+    const bowl = t.players.filter((l) => ['Fast Bowlers', 'Spinners'].includes(l.category)).length;
+    const ar = t.players.filter((l) => l.category === 'All-Rounders').length;
+    const foreign = t.players.filter((l) => l.country && l.country !== 'India').length;
+    const rowsHtml = t.players.length
+      ? t.players.map((l) => `
+        <li class="team-roster-item">
+          <div class="player-cell-flex">
+            <img src="${escapeHtml(l.image)}" alt="${escapeHtml(l.title)}" class="player-thumb">
+            <div>
+              <strong>${escapeHtml(l.title)}</strong>
+              <span class="team-roster-sub">${escapeHtml(l.category)} • ${getCountryBadge(l.country || 'India')}</span>
+            </div>
+          </div>
+          <div class="team-roster-right">
+            <span class="cap-badge ${l.status === 'sold' ? 'is-capped' : 'is-uncapped'}">${l.status === 'sold' ? 'SOLD' : 'LEADING'}</span>
+            <strong>${formatMoney(l.soldAmount || l.currentBid)}</strong>
+          </div>
+        </li>
+      `).join('')
+      : '<li class="feed-empty">No players acquired yet.</li>';
+
+    return `
+      <section class="team-roster-card" style="--roster-color: ${escapeHtml(t.color)}">
+        <div class="team-roster-head">
+          <div>
+            <span class="team-color-dot" style="background: ${escapeHtml(t.color)}"></span>
+            <strong>${escapeHtml(t.teamName)}</strong>
+          </div>
+          <div class="team-roster-purse">
+            <span>Left: <strong>${formatMoney(rem)}</strong></span>
+            <span class="cap-inline">Squad: ${t.players.length}/25</span>
+          </div>
+        </div>
+        <div class="team-roster-reqs">
+          <span>Bat/WK: <strong>${bat}/6</strong></span>
+          <span>Bowl: <strong>${bowl}/6</strong></span>
+          <span>All-Round: <strong>${ar}/4</strong></span>
+          <span>Foreign ✈️: <strong>${foreign}/8</strong></span>
+        </div>
+        <ul class="team-roster-list">${rowsHtml}</ul>
+      </section>
+    `;
+  }).join('');
+}
+
+document.getElementById('open-teams-modal-btn')?.addEventListener('click', () => {
+  renderTeamsModal();
+  document.getElementById('teams-squads-dialog')?.showModal();
+});
+
+const leaveRoomDialog = document.getElementById('leave-room-dialog');
+document.querySelectorAll('header a[href="/"]').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    if (leaveRoomDialog) {
+      e.preventDefault();
+      leaveRoomDialog.showModal();
+    }
+  });
 });
 
 document.getElementById('copy-room-code-btn').addEventListener('click', async () => {
@@ -462,6 +593,7 @@ function connectWebSocket() {
       renderLiveStage();
     } else if (msg.type === 'lot:updated') {
       const idx = state.lots.findIndex((l) => l.id === msg.payload.lot.id);
+      const prevBid = idx >= 0 ? state.lots[idx].currentBid : null;
       if (idx >= 0) state.lots[idx] = msg.payload.lot;
       const cleanTeam = stripUser(msg.payload.latestBid.bidderName);
       showTopBidBanner(cleanTeam, msg.payload.latestBid.amount, msg.payload.lot.title);
@@ -470,13 +602,22 @@ function connectWebSocket() {
       } else if (msg.payload.latestBid.bidderId !== state.profile.bidderId) {
         showToast(`${cleanTeam} bid ${formatMoney(msg.payload.latestBid.amount)} on ${msg.payload.lot.title}.`, 'info');
       }
+      if (msg.payload.purseWarning) {
+        showToast(msg.payload.purseWarning.message, 'outbid');
+      }
       renderAll();
+      if (prevBid !== msg.payload.lot.currentBid) {
+        document.querySelector('#team-live-stage .stage-big-price')?.classList.add('is-bid-updating');
+      }
     } else if (msg.type === 'lot:sold') {
       const idx = state.lots.findIndex((l) => l.id === msg.payload.lot.id);
       if (idx >= 0) state.lots[idx] = msg.payload.lot;
       state.featuredLotId = msg.payload.featuredLotId || state.featuredLotId;
       state.participants = msg.payload.participants || state.participants;
-      showToast(`${msg.payload.lot.title} SOLD to ${msg.payload.lot.soldTo} for ${formatMoney(msg.payload.lot.soldAmount)}!`, 'success');
+      showToast(`${msg.payload.lot.title} SOLD to ${stripUser(msg.payload.lot.soldTo)} for ${formatMoney(msg.payload.lot.soldAmount)}!`, 'success');
+      if (msg.payload.purseWarning) {
+        showToast(msg.payload.purseWarning.message, 'outbid');
+      }
       renderAll();
     } else if (msg.type === 'lot:undone') {
       const idx = state.lots.findIndex((l) => l.id === msg.payload.lot.id);
@@ -484,6 +625,7 @@ function connectWebSocket() {
       state.featuredLotId = msg.payload.featuredLotId || state.featuredLotId;
       showToast(`Auctioneer undid last action on ${msg.payload.lot.title}.`, 'info');
       renderAll();
+      document.querySelector('#team-live-stage .stage-big-price')?.classList.add('is-bid-updating');
     } else if (msg.type === 'lot:created') {
       state.lots.unshift(msg.payload.lot);
       renderAll();

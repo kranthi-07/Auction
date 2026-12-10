@@ -2171,3 +2171,533 @@ dialog::backdrop {
 .stage-card .stat-chip-val {
   font-size: 0.96rem;
 }
+
+/* === Bid Amount Change Fade Animation === */
+@keyframes bidValueFade {
+  0% {
+    opacity: 0.2;
+    transform: translateY(5px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.is-bid-updating {
+  animation: bidValueFade 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* === Space Utilization & Clean Single-Row Stage Action Bar === */
+.page-main,
+.header-inner {
+  max-inline-size: 1480px;
+}
+
+.stage-grid {
+  grid-template-columns: 230px minmax(0, 1.25fr) minmax(260px, 0.95fr);
+  align-items: stretch;
+  gap: 1.25rem;
+}
+
+.stage-photo-col {
+  aspect-ratio: 1 / 1;
+  align-self: center;
+}
+
+.stage-info-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stage-bidding-col {
+  justify-content: center;
+}
+
+.assign-bar-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--bg);
+  border-block-start: 1px solid var(--border);
+}
+
+.assign-bar-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-inline-end: 0.25rem;
+}
+
+.assign-team-sel {
+  flex: 1 1 200px;
+}
+
+.cap-inline {
+  white-space: nowrap;
+}
+
+/* === Broadcast Homepage Polish & Dialog Entrance === */
+.broadcast-hero {
+  position: relative;
+  background:
+    radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 48%),
+    var(--surface);
+  border-block-start: 4px solid var(--accent);
+}
+
+.hero-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-block-end: 0.85rem;
+}
+
+.hero-quick-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.35rem 0 0;
+  padding-block-start: 1.1rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.hero-quick-stats dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.hero-quick-stats dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-showcase-col {
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.showcase-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-block-end: 0.75rem;
+}
+
+.hero-marquee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.mini-player-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.mini-player-card img {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  border: 1.5px solid var(--accent);
+  flex-shrink: 0;
+}
+
+.mini-player-card strong {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
+.mini-player-card span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.home-section {
+  margin-block-start: 2rem;
+}
+
+.home-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.15rem;
+}
+
+.feature-card {
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature-step {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-block-end: 0.6rem;
+}
+
+.feature-card h3 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+}
+
+.feature-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.increment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.inc-card {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.inc-tier {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.inc-val {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.inc-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* Polished Modal Popups */
+@keyframes dialogPop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+dialog.modal-dialog[open] {
+  border-block-start: 4px solid var(--accent);
+  animation: dialogPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+dialog.modal-dialog input:focus,
+dialog.modal-dialog select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+@media (max-width: 720px) {
+  .hero-quick-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-marquee-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === Hide Visual Scrollbars While Keeping Full Scrollability === */
+html,
+body,
+.table-scroll,
+.bid-history-list,
+.sidebar-feed-list,
+.purse-list,
+.lot-modal-body,
+.modal-form {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scrollbar-gutter: auto;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.table-scroll::-webkit-scrollbar,
+.bid-history-list::-webkit-scrollbar,
+.sidebar-feed-list::-webkit-scrollbar,
+.purse-list::-webkit-scrollbar,
+.lot-modal-body::-webkit-scrollbar,
+.modal-form::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* === Fix [hidden] Override & Modernize Form Fields === */
+[hidden] {
+  display: none !important;
+}
+
+dialog.modal-dialog .field {
+  gap: 0.35rem;
+}
+
+dialog.modal-dialog .field label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+}
+
+dialog.modal-dialog .field input,
+dialog.modal-dialog .field select,
+.search-input,
+.sort-select {
+  min-block-size: 46px;
+  padding: 0.6rem 0.95rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+dialog.modal-dialog .field input:hover,
+dialog.modal-dialog .field select:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+dialog.modal-dialog .field select,
+.sort-select {
+  appearance: none;
+  padding-inline-end: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2.2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+}
+
+/* Segmented Pill Controls for Purse & Modern Selections */
+.segmented-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.3rem;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+}
+
+.seg-pill-btn {
+  min-block-size: 38px;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.seg-pill-btn:hover {
+  color: var(--ink);
+}
+
+.seg-pill-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* === Pre-Auction Lobby Waiting Card === */
+.stage-lobby-body {
+  padding: 2.25rem 1.75rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stage-lobby-body h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+}
+
+.stage-lobby-body p {
+  margin: 0;
+  max-inline-size: 56ch;
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+}
+
+.lobby-progress-pill {
+  margin-block-start: 0.35rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--accent);
+}
+
+.lobby-progress-pill.is-ready {
+  background: var(--live-soft);
+  color: var(--live);
+  border-color: var(--live);
+}
+
+/* === Teams & Squads Overview Modal === */
+.teams-modal-body {
+  padding: 1.35rem;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 1.15rem;
+  scrollbar-width: none;
+}
+
+.teams-modal-body::-webkit-scrollbar {
+  display: none;
+}
+
+.team-roster-card {
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-block-start: 4px solid var(--roster-color, var(--accent));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.team-roster-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+
+.team-color-dot {
+  display: inline-block;
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 50%;
+  margin-inline-end: 0.45rem;
+}
+
+.team-roster-purse {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-roster-reqs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  background: var(--surface-muted);
+  border-block-end: 1px solid var(--border);
+}
+
+.team-roster-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-block-size: 260px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.team-roster-list::-webkit-scrollbar {
+  display: none;
+}
+
+.team-roster-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.team-roster-item:last-child {
+  border-block-end: 0;
+}
+
+.team-roster-sub {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.team-roster-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}

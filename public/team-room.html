@@ -21,21 +21,14 @@
 
       <nav class="header-actions" aria-label="Team room controls">
         <a href="/" class="pill-btn nav-link-btn">← Home</a>
-        <a href="/players.html" class="pill-btn nav-link-btn">Players List (384)</a>
+        <button type="button" id="open-teams-modal-btn" class="pill-btn">🏆 Teams &amp; Squads</button>
+        <a href="/players.html" class="pill-btn nav-link-btn">Players List</a>
 
-        <button type="button" id="copy-room-code-btn" class="copy-code-chip" title="Copy Room Code">
-          Code: <strong id="active-room-code">APL-MAIN</strong> ⧉
-        </button>
-
-        <span class="pill-btn sync-pill is-online" id="sync-status-pill">
+        <button type="button" id="copy-room-code-btn" class="pill-btn sync-pill is-online" title="Copy Room Code">
           <span class="status-dot" aria-hidden="true"></span>
-          <span id="device-count">1 online</span>
-        </span>
-
-        <span class="pill-btn profile-pill">
-          <span class="paddle-icon" aria-hidden="true">⚑</span>
-          <span id="bidder-badge-text">Team</span>
-        </span>
+          <span id="active-room-code">APL-MAIN</span>
+          <span class="device-count" id="device-count">1 online</span>
+        </button>
 
         <button type="button" id="theme-toggle-btn" class="pill-btn theme-btn" aria-label="Toggle dark mode">
           <span id="theme-icon" aria-hidden="true">🌙</span>
@@ -173,6 +166,44 @@
         <button type="submit" class="primary-btn">Place Manual Bid</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Leave Room Confirmation Dialog -->
+  <dialog id="leave-room-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="leave-room-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">CONFIRM EXIT</span>
+        <h1 id="leave-room-title" class="modal-title">Really Want to Leave?</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close leave confirmation">✕</button>
+      </form>
+    </div>
+    <div class="modal-form">
+      <p class="form-intro">
+        Are you sure you really want to leave your franchise room and return to Home?
+      </p>
+      <div class="modal-actions">
+        <form method="dialog">
+          <button type="submit" class="secondary-btn" autofocus>Stay in Room</button>
+        </form>
+        <a href="/" class="primary-btn nav-link-btn">Yes, Leave Room</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Teams & Squads Overview Modal -->
+  <dialog id="teams-squads-dialog" class="modal-dialog lot-modal" closedby="any" aria-labelledby="teams-squads-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">FRANCHISE ROSTERS &amp; PURSE</span>
+        <h1 id="teams-squads-title" class="modal-title">All Teams &amp; Players</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close teams overview">✕</button>
+      </form>
+    </div>
+    <div class="teams-modal-body" id="teams-squads-body"></div>
   </dialog>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>

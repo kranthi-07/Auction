@@ -23,21 +23,13 @@
 
       <nav class="header-actions" aria-label="Auction floor controls">
         <a href="/" class="pill-btn nav-link-btn">← Home</a>
-        <a href="/players.html" class="pill-btn nav-link-btn">Players List (361)</a>
+        <button type="button" id="open-teams-modal-btn" class="pill-btn">🏆 Teams &amp; Squads</button>
+        <a href="/players.html" class="pill-btn nav-link-btn">Players List</a>
 
-        <button type="button" id="copy-room-code-btn" class="copy-code-chip" title="Copy Room Code">
-          Code: <strong id="active-room-code">APL-MAIN</strong> ⧉
-        </button>
-
-        <button type="button" id="sync-status-btn" class="pill-btn sync-pill" title="Multi-Device Links">
+        <button type="button" id="sync-status-btn" class="pill-btn sync-pill" title="Copy Room Code &amp; Multi-Device Links">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="room-code-badge">APL-MAIN</span>
           <span class="device-count" id="device-count">1 online</span>
-        </button>
-
-        <button type="button" id="bidder-profile-btn" class="pill-btn profile-pill">
-          <span class="paddle-icon" aria-hidden="true">⚑</span>
-          <span id="bidder-badge-text">Set Team</span>
         </button>
 
         <button type="button" id="theme-toggle-btn" class="pill-btn theme-btn" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode">
@@ -272,8 +264,11 @@
           <div id="consign-bid-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Min ₹20 Lakhs.</div>
         </div>
         <div class="field">
-          <label for="consign-duration">Timer (Minutes)</label>
-          <input type="number" id="consign-duration" value="15" min="2" max="180" required>
+          <label for="consign-capped">Player Status</label>
+          <select id="consign-capped">
+            <option value="true">Capped</option>
+            <option value="false">Uncapped</option>
+          </select>
         </div>
       </div>
 
@@ -282,10 +277,53 @@
         <input type="text" id="consign-subtitle" placeholder="e.g., Matches: 103 • Runs: 3,216 • SR: 135.7" maxlength="160">
       </div>
 
+      <label class="checkbox-row">
+        <input type="checkbox" id="consign-put-stage" checked>
+        <span>Put this player on the Live Stage immediately</span>
+      </label>
+
       <div class="modal-actions">
         <button type="submit" class="primary-btn">Add to Live Room</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Leave Room Confirmation Dialog -->
+  <dialog id="leave-room-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="leave-room-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">CONFIRM EXIT</span>
+        <h1 id="leave-room-title" class="modal-title">Really Want to Leave?</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close leave confirmation">✕</button>
+      </form>
+    </div>
+    <div class="modal-form">
+      <p class="form-intro">
+        Are you sure you really want to leave this auction room and return to Home?
+      </p>
+      <div class="modal-actions">
+        <form method="dialog">
+          <button type="submit" class="secondary-btn" autofocus>Stay in Room</button>
+        </form>
+        <a href="/" class="primary-btn nav-link-btn">Yes, Leave Room</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Teams & Squads Overview Modal -->
+  <dialog id="teams-squads-dialog" class="modal-dialog lot-modal" closedby="any" aria-labelledby="teams-squads-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">FRANCHISE ROSTERS &amp; PURSE</span>
+        <h1 id="teams-squads-title" class="modal-title">Teams &amp; Acquired Players</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close teams overview">✕</button>
+      </form>
+    </div>
+    <div class="teams-modal-body" id="teams-squads-body"></div>
   </dialog>
 
   <datalist id="ipl-team-suggestions">

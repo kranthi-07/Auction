@@ -22,7 +22,7 @@
       <nav class="header-actions" aria-label="Primary navigation">
         <a href="/players.html" class="pill-btn nav-link-btn">
           <span aria-hidden="true">📋</span>
-          <span>Players List (361)</span>
+          <span>Players List (386)</span>
         </a>
 
         <button type="button" id="open-join-btn" class="pill-btn">
@@ -38,51 +38,125 @@
   </header>
 
   <main class="page-main">
-    <section class="hero-banner home-hero" aria-labelledby="sale-title">
+    <section class="hero-banner home-hero broadcast-hero" aria-labelledby="sale-title">
       <div class="hero-content">
-        <p class="eyebrow">IPL 2026 Mega &amp; Private Franchise Auction</p>
+        <div class="hero-status-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>IPL 2026 MEGA &amp; PRIVATE FRANCHISE AUCTION</span>
+        </div>
         <h1 id="sale-title">Run a Live Multi-Device IPL Player Auction</h1>
         <p class="hero-desc">
-          Launch an official auction room as the Auctioneer, create a private room with a shareable code for your friends, or browse all 361 capped and uncapped IPL players.
+          Host the official auction floor as the Auctioneer, launch a private franchise war room with a shareable Room Code, or explore 386 capped &amp; uncapped IPL stars with real portraits.
         </p>
 
         <div class="home-cta-row">
           <button type="button" id="start-auction-btn" class="primary-btn hero-cta">
-            Start Auction
+            🔨 Start Auction
           </button>
           <button type="button" id="create-own-auction-btn" class="accent-btn hero-cta">
-            Start Your Own Auction
+            ✨ Start Your Own Auction
           </button>
           <button type="button" id="hero-join-btn" class="secondary-btn hero-cta">
-            Join with Code
+            🔑 Join with Code
           </button>
           <a href="/players.html" class="secondary-btn hero-cta nav-link-btn">
-            Players List (361)
+            📋 Players List (386)
           </a>
         </div>
+
+        <dl class="hero-quick-stats">
+          <div><dt>Registered Pool</dt><dd>386 Players</dd></div>
+          <div><dt>IPL Seasons</dt><dd>2023 &amp; 2026</dd></div>
+          <div><dt>Default Purse</dt><dd>₹100.00 Cr</dd></div>
+          <div><dt>Multi-Device</dt><dd>Live WebSockets</dd></div>
+        </dl>
       </div>
 
-      <div class="home-highlights">
-        <div class="highlight-item">
-          <span class="highlight-icon" aria-hidden="true">⚡</span>
-          <div>
-            <strong>Instant Multi-Device Sync</strong>
-            <p>Bid from phones, tablets, and laptops simultaneously using your Room Code.</p>
+      <div class="hero-showcase-col">
+        <div class="showcase-header">
+          <span class="lot-kicker">FEATURED AUCTION POOL</span>
+          <span class="cap-inline">Capped &amp; Overseas Stars</span>
+        </div>
+        <div class="hero-marquee-grid">
+          <div class="mini-player-card">
+            <img src="/api/player-photo/1" alt="MS Dhoni" loading="lazy">
+            <div><strong>MS Dhoni</strong><span>🇮🇳 India • ₹2.00 Cr</span></div>
+          </div>
+          <div class="mini-player-card">
+            <img src="/api/player-photo/2" alt="Virat Kohli" loading="lazy">
+            <div><strong>Virat Kohli</strong><span>🇮🇳 India • ₹2.00 Cr</span></div>
+          </div>
+          <div class="mini-player-card">
+            <img src="/api/player-photo/4" alt="Jasprit Bumrah" loading="lazy">
+            <div><strong>Jasprit Bumrah</strong><span>🇮🇳 India • ₹2.00 Cr</span></div>
+          </div>
+          <div class="mini-player-card">
+            <img src="/api/player-photo/76" alt="Pat Cummins" loading="lazy">
+            <div><strong>Pat Cummins</strong><span>✈️ 🇦🇺 Australia • ₹2.00 Cr</span></div>
+          </div>
+          <div class="mini-player-card">
+            <img src="/api/player-photo/102" alt="Rashid Khan" loading="lazy">
+            <div><strong>Rashid Khan</strong><span>✈️ 🇦🇫 Afghanistan • ₹2.00 Cr</span></div>
+          </div>
+          <div class="mini-player-card">
+            <img src="/api/player-photo/25" alt="Abhishek Sharma" loading="lazy">
+            <div><strong>Abhishek Sharma</strong><span>🇮🇳 India • ₹1.50 Cr</span></div>
           </div>
         </div>
-        <div class="highlight-item">
-          <span class="highlight-icon" aria-hidden="true">🏏</span>
-          <div>
-            <strong>361 Capped &amp; Uncapped Players</strong>
-            <p>Marquee stars, overseas icons, and uncapped Indian talents with real photos.</p>
-          </div>
+      </div>
+    </section>
+
+    <!-- How It Works (3-Step Broadcast Flow) -->
+    <section class="home-section" aria-label="How the multi-device auction works">
+      <div class="section-head-row">
+        <h2>How the Multi-Device Auction Works</h2>
+        <span class="cap-inline">Desktop • Tablet • Mobile</span>
+      </div>
+      <div class="home-feature-grid">
+        <article class="feature-card">
+          <span class="feature-step">01</span>
+          <h3>Launch as Auctioneer or Host</h3>
+          <p>Click <strong>Start Auction</strong> to host impartially as the Auctioneer, or <strong>Start Your Own Auction</strong> to generate a unique <code>APL-XXXX</code> Room Code.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-step">02</span>
+          <h3>Teams Join with Code &amp; Color</h3>
+          <p>Teammates enter the Room Code, their Team Name, and pick a unique Franchise Color—taken colors are automatically removed for other joiners.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-step">03</span>
+          <h3>Live Bidding, Purse &amp; Hammer</h3>
+          <p>Teams raise paddles or enter manual bids with strict ₹100 Cr purse limits, while the Auctioneer shuffles players, undoes bids, and finalizes sales.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Official Increment & Squad Rules -->
+    <section class="home-section" aria-label="Official increment schedule">
+      <div class="section-head-row">
+        <h2>Official Bid Increment Schedule</h2>
+        <a href="/players.html" class="cap-inline nav-link-btn">Browse all 386 players →</a>
+      </div>
+      <div class="increment-grid">
+        <div class="inc-card">
+          <span class="inc-tier">Under ₹1.00 Cr</span>
+          <strong class="inc-val">+₹10 Lakhs</strong>
+          <span class="inc-sub">Base ₹20 L – ₹90 L</span>
         </div>
-        <div class="highlight-item">
-          <span class="highlight-icon" aria-hidden="true">🔨</span>
-          <div>
-            <strong>60s Gavel Anti-Sniping</strong>
-            <p>Late bids in the final minute automatically extend the timer across all screens.</p>
-          </div>
+        <div class="inc-card">
+          <span class="inc-tier">₹1.00 Cr – ₹5.00 Cr</span>
+          <strong class="inc-val">+₹0.25 Cr</strong>
+          <span class="inc-sub">25 Lakhs per paddle</span>
+        </div>
+        <div class="inc-card">
+          <span class="inc-tier">₹5.00 Cr – ₹15.00 Cr</span>
+          <strong class="inc-val">+₹50 Lakhs</strong>
+          <span class="inc-sub">High-stakes marquee range</span>
+        </div>
+        <div class="inc-card">
+          <span class="inc-tier">₹15.00 Cr &amp; Above</span>
+          <strong class="inc-val">+₹1.00 Cr</strong>
+          <span class="inc-sub">Record-breaker tier</span>
         </div>
       </div>
     </section>
@@ -145,12 +219,13 @@
         </div>
 
         <div class="field">
-          <label for="start-purse">Franchise Purse</label>
-          <select id="start-purse">
-            <option value="10000">₹100.00 Cr (Standard)</option>
-            <option value="12000">₹120.00 Cr (Mega Auction)</option>
-            <option value="8000">₹80.00 Cr (Compact)</option>
-          </select>
+          <label>Franchise Purse Cap</label>
+          <div class="segmented-pills" id="start-purse-pills" role="radiogroup" aria-label="Franchise Purse Cap">
+            <button type="button" class="seg-pill-btn" data-purse="8000" role="radio" aria-checked="false">₹80.00 Cr</button>
+            <button type="button" class="seg-pill-btn is-active" data-purse="10000" role="radio" aria-checked="true">₹100.00 Cr</button>
+            <button type="button" class="seg-pill-btn" data-purse="12000" role="radio" aria-checked="false">₹120.00 Cr</button>
+          </div>
+          <input type="hidden" id="start-purse" value="10000">
         </div>
 
         <div class="modal-actions">
