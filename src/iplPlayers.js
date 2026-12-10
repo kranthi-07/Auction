@@ -434,7 +434,7 @@ export const IPL_PLAYERS = RAW_PLAYERS.map((row, idx) => {
 export function createRoomLots(now = Date.now(), options = {}) {
   const min = 60 * 1000;
   const customStart = Number(options.startingBidLakhs) || 0;
-  const durationMin = Math.min(Math.max(Number(options.durationMinutes) || 1, 1), 180);
+  const durationMin = Math.min(Math.max(Number(options.durationMinutes) || 5, 1), 180);
 
   // Include top 40 players (MS Dhoni + all major Capped stars + top Uncapped + 2023 stars)
   const cappedTop = IPL_PLAYERS.filter((p) => p.capped).slice(0, 36);

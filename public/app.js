@@ -111,6 +111,7 @@ function escapeHtml(str) {
 
 // DOM Elements
 const liveStageEl = document.getElementById('live-stage');
+const topBidBannerEl = document.getElementById('top-bid-banner');
 const liveBidFeedEl = document.getElementById('live-bid-feed');
 const purseTrackerEl = document.getElementById('purse-tracker');
 const roomPurseCapEl = document.getElementById('room-purse-cap');
@@ -228,6 +229,19 @@ function setupFormAriaSync() {
   document.addEventListener('reset', (e) => {
     setTimeout(() => [...(e.target.elements || [])].forEach((el) => syncAria(el)));
   }, true);
+}
+
+function showTopBidBanner(teamName, amount, playerTitle, color) {
+  if (!topBidBannerEl) return;
+  topBidBannerEl.hidden = false;
+  topBidBannerEl.style.setProperty('--banner-color', color || 'var(--accent)');
+  topBidBannerEl.innerHTML = `
+    <span class="top-bid-dot" aria-hidden="true"></span>
+    <span><strong>${escapeHtml(teamName)}</strong> raised the paddle to <strong>${formatMoney(amount)}</strong> for <strong>${escapeHtml(playerTitle)}</strong></span>
+  `;
+  topBidBannerEl.classList.remove('is-animating');
+  void topBidBannerEl.offsetWidth;
+  topBidBannerEl.classList.add('is-animating');
 }
 
 function showToast(message, variant = 'info') {
@@ -1069,6 +1083,7 @@ function connectWebSocket() {
       case 'lot:updated': {
         const { lot, previousHighestBidderId, latestBid, extended } = msg.payload;
         updateLotInState(lot);
+        showTopBidBanner(latestBid.bidderName, latestBid.amount, lot.title, latestBid.teamColor);
         if (previousHighestBidderId === state.profile.bidderId && latestBid.bidderId !== state.profile.bidderId) {
           showToast(`Outbid on ${lot.title}! ${latestBid.bidderName} bid ${formatMoney(latestBid.amount)}.`, 'outbid');
         } else if (extended && latestBid.bidderId !== state.profile.bidderId) {

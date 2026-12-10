@@ -1981,3 +1981,65 @@ dialog::backdrop {
   color: #fff;
   background: var(--team-color, var(--accent));
 }
+
+/* === Persistent Top Bid Toast Banner & Joiner Room Card Height === */
+@keyframes topBidSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.top-bid-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.25rem;
+  margin-block-end: 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1.5px solid var(--banner-color, var(--accent));
+  border-inline-start: 6px solid var(--banner-color, var(--accent));
+  box-shadow: var(--shadow-sm);
+  font-size: 0.94rem;
+}
+
+.top-bid-banner.is-animating {
+  animation: topBidSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.top-bid-dot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--banner-color, var(--live));
+  flex-shrink: 0;
+}
+
+/* Increase Joiner Room Live Player Card Height to Fit Perfectly */
+#team-live-stage .stage-grid {
+  grid-template-columns: 280px minmax(0, 1.1fr) minmax(290px, 1fr);
+  min-block-size: 310px;
+  padding: 1.5rem;
+}
+
+#team-live-stage .stage-photo-col {
+  aspect-ratio: 4 / 3.4;
+  min-block-size: 245px;
+}
+
+.compact-squad-grid .lot-media {
+  aspect-ratio: 4 / 3.3;
+}
+
+@media (max-width: 960px) {
+  #team-live-stage .stage-grid {
+    grid-template-columns: 1fr;
+    min-block-size: auto;
+  }
+}

@@ -78,6 +78,19 @@ function escapeHtml(s) {
   return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
+function showTopBidBanner(teamName, amount, playerTitle) {
+  const banner = document.getElementById('top-bid-banner');
+  if (!banner) return;
+  banner.hidden = false;
+  banner.innerHTML = `
+    <span class="top-bid-dot" aria-hidden="true"></span>
+    <span><strong>${escapeHtml(stripUser(teamName))}</strong> bid <strong>${formatMoney(amount)}</strong> on <strong>${escapeHtml(playerTitle)}</strong></span>
+  `;
+  banner.classList.remove('is-animating');
+  void banner.offsetWidth;
+  banner.classList.add('is-animating');
+}
+
 function showToast(msg, variant = 'info') {
   const el = document.createElement('div');
   el.className = `toast is-${variant}`;
@@ -414,6 +427,7 @@ function connectWebSocket() {
     } else if (msg.type === 'lot:updated') {
       const idx = state.lots.findIndex((l) => l.id === msg.payload.lot.id);
       if (idx >= 0) state.lots[idx] = msg.payload.lot;
+      showTopBidBanner(msg.payload.latestBid.bidderName, msg.payload.latestBid.amount, msg.payload.lot.title);
       if (msg.payload.previousHighestBidderId === state.profile.bidderId && msg.payload.latestBid.bidderId !== state.profile.bidderId) {
         showToast(`Outbid on ${msg.payload.lot.title}!`, 'outbid');
       }
