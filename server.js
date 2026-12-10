@@ -495,8 +495,11 @@ app.post('/api/rooms/:code/join', (req, res) => {
     teamColor = firstFree ? firstFree.hex : '#1d4ed8';
   }
 
-  const existing = room.participants.find((p) => p.id === participantId);
+  const existing = room.participants.find(
+    (p) => p.teamName && p.teamName.toLowerCase() === teamName.toLowerCase()
+  );
   if (existing) {
+    existing.id = participantId;
     existing.username = username;
     existing.teamName = teamName;
     existing.teamColor = teamColor;

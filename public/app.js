@@ -1319,3 +1319,8 @@ setupFormAriaSync();
 renderProfileBadge();
 hydrateFromRest();
 connectWebSocket();
+
+// Ensure Auctioneer room stays synced on tab focus as well
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') hydrateFromRest();
+});

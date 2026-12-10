@@ -44,6 +44,8 @@ function renderStatsGrid(statsStr = '', compact = false) {
 
 function loadProfile() {
   try {
+    const tabSaved = JSON.parse(sessionStorage.getItem('apl_tab_profile') || 'null');
+    if (tabSaved && tabSaved.bidderId && tabSaved.teamName && tabSaved.username) return tabSaved;
     const saved = JSON.parse(localStorage.getItem('apl_profile_v2') || 'null');
     if (saved && saved.bidderId && saved.teamName && saved.username) return saved;
   } catch {

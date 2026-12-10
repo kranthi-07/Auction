@@ -87,6 +87,8 @@ function showToast(message, variant = 'info') {
 
 function getOrCreateProfile() {
   try {
+    const tabSaved = JSON.parse(sessionStorage.getItem('apl_tab_profile') || 'null');
+    if (tabSaved && tabSaved.bidderId) return tabSaved;
     const saved = JSON.parse(localStorage.getItem('apl_profile_v2') || 'null');
     if (saved && saved.bidderId) return saved;
   } catch {
@@ -97,14 +99,24 @@ function getOrCreateProfile() {
     teamName: 'Mumbai Titans',
     username: 'Manager'
   };
+  sessionStorage.setItem('apl_tab_profile', JSON.stringify(profile));
   localStorage.setItem('apl_profile_v2', JSON.stringify(profile));
   return profile;
 }
 
-function saveProfile(teamName, username) {
-  const profile = getOrCreateProfile();
-  profile.teamName = teamName.trim();
-  profile.username = username.trim();
+function saveProfile(teamName, username, extra = {}) {
+  const current = getOrCreateProfile();
+  const cleanTeam = teamName.trim();
+  const isDifferentTeam = current.teamName && current.teamName.toLowerCase() !== cleanTeam.toLowerCase();
+  const profile = {
+    bidderId: isDifferentTeam
+      ? `user-${crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 6))}`
+      : current.bidderId,
+    teamName: cleanTeam,
+    username: username.trim(),
+    ...extra
+  };
+  sessionStorage.setItem('apl_tab_profile', JSON.stringify(profile));
   localStorage.setItem('apl_profile_v2', JSON.stringify(profile));
   return profile;
 }
@@ -334,9 +346,7 @@ joinRoomForm.addEventListener('submit', async (e) => {
   const teamName = document.getElementById('join-team-name').value;
   const username = document.getElementById('join-username').value;
   const teamColor = joinTeamColorInput.value || '#1d4ed8';
-  const profile = saveProfile(teamName, username);
-  profile.teamColor = teamColor;
-  localStorage.setItem('apl_profile_v2', JSON.stringify(profile));
+  const profile = saveProfile(teamName, username, { teamColor });
 
   const res = await fetch(`/api/rooms/${encodeURIComponent(code)}/join`, {
     method: 'POST',
