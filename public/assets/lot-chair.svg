@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="1956 Eames Lounge Chair and Ottoman">
+  <defs>
+    <linearGradient id="bg-chair" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ebe5dc"/>
+      <stop offset="100%" stop-color="#d5cbbe"/>
+    </linearGradient>
+    <linearGradient id="rosewood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6e3b24"/>
+      <stop offset="50%" stop-color="#4e2715"/>
+      <stop offset="100%" stop-color="#2e150a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-chair)"/>
+  <ellipse cx="320" cy="495" rx="175" ry="22" fill="#000" opacity="0.14"/>
+  <ellipse cx="595" cy="495" rx="105" ry="16" fill="#000" opacity="0.14"/>
+  <!-- Chair Base -->
+  <line x1="305" y1="405" x2="305" y2="470" stroke="#222" stroke-width="14"/>
+  <path d="M210 488 L305 466 L405 488" fill="none" stroke="#222" stroke-width="10" stroke-linecap="round"/>
+  <path d="M250 494 L305 466 L360 494" fill="none" stroke="#9aa0a6" stroke-width="4" stroke-linecap="round"/>
+  <!-- Rosewood Shells -->
+  <path d="M180 130 C215 110, 275 115, 290 165 L312 260 L225 270 C185 245, 165 180, 180 130 Z" fill="url(#rosewood)"/>
+  <path d="M215 275 L340 270 L395 395 L250 415 C210 385, 195 320, 215 275 Z" fill="url(#rosewood)"/>
+  <!-- Black Leather Cushions -->
+  <rect x="200" y="138" width="95" height="92" rx="22" fill="#1c1c1e" transform="rotate(-12 247 184)"/>
+  <rect x="232" y="232" width="108" height="98" rx="24" fill="#1f1f22" transform="rotate(-12 286 281)"/>
+  <rect x="265" y="332" width="155" height="64" rx="20" fill="#18181b" transform="rotate(-5 342 364)"/>
+  <!-- Armrest -->
+  <path d="M255 295 C295 282, 360 285, 385 310 C395 320, 388 338, 365 340 L275 335 Z" fill="#252529"/>
+  <!-- Ottoman -->
+  <line x1="595" y1="418" x2="595" y2="472" stroke="#222" stroke-width="12"/>
+  <path d="M525 488 L595 468 L665 488" fill="none" stroke="#222" stroke-width="9" stroke-linecap="round"/>
+  <rect x="515" y="392" width="160" height="26" rx="10" fill="url(#rosewood)"/>
+  <rect x="510" y="346" width="170" height="52" rx="20" fill="#1b1b1e"/>
+</svg>

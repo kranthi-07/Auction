@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Cricket Fast Bowler Illustration">
+  <defs>
+    <radialGradient id="stad-pace" cx="50%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#3b1d2a"/>
+      <stop offset="60%" stop-color="#1e1018"/>
+      <stop offset="100%" stop-color="#0b0709"/>
+    </radialGradient>
+    <linearGradient id="speed-ball" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#stad-pace)"/>
+  <!-- Speed Lines -->
+  <g stroke="#fca5a5" stroke-width="3" stroke-linecap="round" opacity="0.35">
+    <line x1="90" y1="190" x2="290" y2="190"/>
+    <line x1="120" y1="225" x2="275" y2="225"/>
+    <line x1="70" y1="260" x2="260" y2="260"/>
+  </g>
+  <!-- Stumps -->
+  <g fill="#facc15" stroke="#ca8a04" stroke-width="2">
+    <rect x="520" y="250" width="12" height="230" rx="4"/>
+    <rect x="560" y="250" width="12" height="230" rx="4"/>
+    <rect x="600" y="250" width="12" height="230" rx="4"/>
+    <!-- Bails -->
+    <rect x="522" y="242" width="38" height="8" rx="3" fill="#fef08a"/>
+    <rect x="568" y="242" width="38" height="8" rx="3" fill="#fef08a"/>
+  </g>
+  <!-- Bowler Silhouette / Jersey -->
+  <circle cx="290" cy="185" r="36" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+  <path d="M235 235 Q290 218 345 235 L355 370 L225 370 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+  <path d="M335 245 L415 165" stroke="#f59e0b" stroke-width="22" stroke-linecap="round"/>
+  <path d="M240 245 L185 315" stroke="#f59e0b" stroke-width="20" stroke-linecap="round"/>
+  <line x1="255" y1="370" x2="220" y2="485" stroke="#0f172a" stroke-width="26" stroke-linecap="round"/>
+  <line x1="320" y1="370" x2="365" y2="485" stroke="#0f172a" stroke-width="26" stroke-linecap="round"/>
+  <!-- Cricket Ball -->
+  <circle cx="430" cy="155" r="28" fill="url(#speed-ball)"/>
+  <path d="M412 136 Q430 155 412 174" fill="none" stroke="#fef2f2" stroke-width="2.5" stroke-dasharray="4 3"/>
+</svg>

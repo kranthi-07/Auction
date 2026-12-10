@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="1965 Aston Martin DB5 Scale Model">
+  <defs>
+    <linearGradient id="bg-car" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22262b"/>
+      <stop offset="100%" stop-color="#121417"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eef1f4"/>
+      <stop offset="50%" stop-color="#b6bec7"/>
+      <stop offset="100%" stop-color="#6e7680"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-car)"/>
+  <!-- Display Plinth -->
+  <rect x="95" y="425" width="610" height="44" rx="6" fill="#1b1d20" stroke="#3a3f47" stroke-width="2"/>
+  <rect x="330" y="439" width="140" height="16" rx="2" fill="#b08d57"/>
+  <!-- Car Silhouette -->
+  <path d="M135 375 C135 340, 175 315, 250 308 L330 250 C385 232, 475 232, 540 278 L638 310 C665 320, 678 345, 675 375 Z" fill="url(#silver)"/>
+  <!-- Windows -->
+  <path d="M338 258 C385 244, 462 244, 515 282 L322 288 Z" fill="#1b2633"/>
+  <!-- Side Chrome Trim -->
+  <line x1="165" y1="342" x2="650" y2="342" stroke="#f8fafc" stroke-width="2.5" opacity="0.8"/>
+  <!-- Wheels -->
+  <circle cx="242" cy="382" r="46" fill="#111" stroke="#333" stroke-width="4"/>
+  <circle cx="242" cy="382" r="28" fill="#cbd5e1"/>
+  <circle cx="242" cy="382" r="10" fill="#475569"/>
+  <circle cx="566" cy="382" r="46" fill="#111" stroke="#333" stroke-width="4"/>
+  <circle cx="566" cy="382" r="28" fill="#cbd5e1"/>
+  <circle cx="566" cy="382" r="10" fill="#475569"/>
+  <!-- Headlight -->
+  <ellipse cx="660" cy="330" rx="10" ry="14" fill="#fef08a" opacity="0.85"/>
+</svg>

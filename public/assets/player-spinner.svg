@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Cricket Spin Bowler Illustration">
+  <defs>
+    <radialGradient id="stad-spin" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#134e4a"/>
+      <stop offset="60%" stop-color="#0a2e2c"/>
+      <stop offset="100%" stop-color="#041514"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#stad-spin)"/>
+  <!-- Spin Arc & Trajectory -->
+  <path d="M160 390 Q390 120 560 410" fill="none" stroke="#5eead4" stroke-width="4" stroke-dasharray="10 8" opacity="0.65"/>
+  <path d="M560 410 Q610 350 660 280" fill="none" stroke="#fde047" stroke-width="4" opacity="0.8"/>
+  <!-- Pitch Strip -->
+  <polygon points="120,460 680,460 740,540 60,540" fill="#d6c29f" opacity="0.22"/>
+  <!-- Spinning Ball -->
+  <circle cx="400" cy="245" r="78" fill="#b91c1c" stroke="#7f1d1d" stroke-width="4"/>
+  <!-- Seam -->
+  <path d="M348 190 Q400 245 348 300" fill="none" stroke="#fef3c7" stroke-width="5" stroke-dasharray="7 5"/>
+  <path d="M362 184 Q414 245 362 306" fill="none" stroke="#fef3c7" stroke-width="3" stroke-dasharray="7 5" opacity="0.8"/>
+  <!-- Rotation Arrows -->
+  <path d="M295 245 A105 105 0 0 1 400 140" fill="none" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="400,128 418,140 400,152" fill="#5eead4"/>
+  <path d="M505 245 A105 105 0 0 1 400 350" fill="none" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="400,338 382,350 400,362" fill="#5eead4"/>
+</svg>

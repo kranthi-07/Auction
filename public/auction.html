@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Auction Floor — APL 2026</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#catalog">Skip to auction pool</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-mark" aria-label="Back to APL Auction Home">
+          <span class="brand-crest" aria-hidden="true">🏏</span>
+          <span class="brand-text">
+            <span class="brand-name">APL AUCTION FLOOR</span>
+            <span class="brand-sub" id="active-room-name">Live Auction Room</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="header-actions" aria-label="Auction floor controls">
+        <a href="/" class="pill-btn nav-link-btn">← Home</a>
+        <a href="/players.html" class="pill-btn nav-link-btn">Players List (361)</a>
+
+        <button type="button" id="copy-room-code-btn" class="copy-code-chip" title="Copy Room Code">
+          Code: <strong id="active-room-code">APL-MAIN</strong> ⧉
+        </button>
+
+        <button type="button" id="sync-status-btn" class="pill-btn sync-pill" title="Multi-Device Links">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="room-code-badge">APL-MAIN</span>
+          <span class="device-count" id="device-count">1 online</span>
+        </button>
+
+        <button type="button" id="bidder-profile-btn" class="pill-btn profile-pill">
+          <span class="paddle-icon" aria-hidden="true">⚑</span>
+          <span id="bidder-badge-text">Set Team</span>
+        </button>
+
+        <button type="button" id="theme-toggle-btn" class="pill-btn theme-btn" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- Compact Room Summary Strip -->
+    <section class="floor-summary-bar" aria-label="Room status">
+      <div class="participants-strip">
+        <span class="participants-label">Teams in Room:</span>
+        <span id="participants-list" class="participants-chips">Open Hall — Any franchise can bid</span>
+      </div>
+      <dl class="floor-metrics-inline">
+        <div><dt>Active:</dt><dd id="metric-active-lots">0</dd></div>
+        <div><dt>Pool Spend:</dt><dd id="metric-total-volume">₹0.00 Cr</dd></div>
+        <div><dt>Online:</dt><dd id="metric-devices">1</dd></div>
+      </dl>
+    </section>
+
+    <!-- 2-COLUMN BROADCAST WAR ROOM LAYOUT -->
+    <div class="war-room-layout">
+      <div class="war-room-main">
+        <!-- LIVE AUCTION FLOOR: ON THE BLOCK STAGE -->
+        <section id="live-stage" class="live-stage" aria-label="Live Auction Stage"></section>
+
+        <!-- Live Auction Floor Controls -->
+        <section class="controls-bar" aria-label="Filter and sort cricket players">
+          <div class="category-tabs" role="tablist" aria-label="Player roles" id="category-tabs">
+            <button type="button" role="tab" aria-selected="true" class="tab-btn is-active" data-category="All">All Players</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-category="Marquee">Marquee</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-category="Batsmen">Batsmen</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-category="Fast Bowlers">Fast Bowlers</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-category="Spinners">Spinners</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-category="All-Rounders">All-Rounders</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-category="Wicketkeepers">Wicketkeepers</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-category="Watchlist">Shortlist</button>
+          </div>
+
+          <div class="search-sort-group">
+            <label class="visually-hidden" for="lot-search">Search players</label>
+            <input type="search" id="lot-search" class="search-input" placeholder="Search player, country, or #…">
+
+            <label class="visually-hidden" for="lot-sort">Sort players</label>
+            <select id="lot-sort" class="sort-select">
+              <option value="ending-soon">Hammer Soonest</option>
+              <option value="highest-bid">Highest Bid</option>
+              <option value="most-bids">Most Contested</option>
+              <option value="lot-number">Auction Order</option>
+            </select>
+
+            <button type="button" id="open-consign-btn" class="primary-btn compact-btn">
+              + Nominate Player
+            </button>
+          </div>
+        </section>
+
+        <section id="catalog" class="catalog-grid" aria-live="polite" aria-label="Live Auction Players"></section>
+
+        <!-- COMPLETED (SOLD) PLAYERS LIST -->
+        <section class="squad-section" aria-label="Completed Players List">
+          <div class="section-head-row">
+            <h2>Completed Players &amp; Winning Teams</h2>
+            <span class="cap-inline" id="completed-count">0 Sold</span>
+          </div>
+          <div class="players-table-wrap">
+            <div class="table-scroll">
+              <table class="players-table">
+                <thead>
+                  <tr>
+                    <th>Player</th>
+                    <th>Country</th>
+                    <th>Role</th>
+                    <th>Winning Team</th>
+                    <th>Sold Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="completed-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="war-room-sidebar" aria-label="Live Auction Feed and Franchise Standings">
+        <section class="sidebar-panel">
+          <div class="sidebar-panel-head">
+            <h2>Joined Teams</h2>
+            <span id="joined-teams-count" class="cap-inline">0 Teams</span>
+          </div>
+          <ul id="joined-teams-sidebar" class="purse-list">
+            <li class="feed-empty">Waiting for teams to join with code…</li>
+          </ul>
+        </section>
+
+        <section class="sidebar-panel">
+          <div class="sidebar-panel-head">
+            <h2>Live Bid Ticker</h2>
+            <span class="pulse-badge">LIVE</span>
+          </div>
+          <ul id="live-bid-feed" class="sidebar-feed-list">
+            <li class="feed-empty">Waiting for paddles to be raised…</li>
+          </ul>
+        </section>
+
+        <section class="sidebar-panel">
+          <div class="sidebar-panel-head">
+            <h2>Franchise Purse &amp; Squads</h2>
+            <span id="room-purse-cap" class="cap-inline">₹100.00 Cr</span>
+          </div>
+          <ul id="purse-tracker" class="purse-list">
+            <li class="feed-empty">No bids placed yet.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Player Detail & Live Bidding Modal -->
+  <dialog id="lot-dialog" class="modal-dialog lot-modal" closedby="any" aria-labelledby="lot-dialog-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker" id="lot-dialog-kicker">PLAYER #001 • MARQUEE</span>
+        <h1 id="lot-dialog-title" class="modal-title">Player Name</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close player dossier">✕</button>
+      </form>
+    </div>
+    <div class="lot-modal-body" id="lot-dialog-body"></div>
+  </dialog>
+
+  <!-- Franchise Paddle Quick-Edit Modal -->
+  <dialog id="profile-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="profile-dialog-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">FRANCHISE PADDLE</span>
+        <h1 id="profile-dialog-title" class="modal-title">Your Team &amp; Username</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close franchise settings">✕</button>
+      </form>
+    </div>
+
+    <form id="profile-form" class="modal-form" novalidate>
+      <div class="field">
+        <label for="bidder-name-input">Team Name</label>
+        <input type="text" id="bidder-name-input" list="ipl-team-suggestions" required minlength="2" maxlength="50" data-error="bidder-name-error" autofocus>
+        <div id="bidder-name-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter a team name.</div>
+      </div>
+      <div class="field">
+        <label for="bidder-username-input">Username</label>
+        <input type="text" id="bidder-username-input" required minlength="2" maxlength="40" data-error="bidder-user-error">
+        <div id="bidder-user-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter a username.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">Save Paddle</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Multi-Device Sync & Share Modal -->
+  <dialog id="sync-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="sync-dialog-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">MULTI-DEVICE SYNC</span>
+        <h1 id="sync-dialog-title" class="modal-title">Connect Teammates</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close sync dialog">✕</button>
+      </form>
+    </div>
+
+    <div class="modal-form">
+      <p class="form-intro">
+        Share this Room Code (<strong><span id="sync-room-code">APL-MAIN</span></strong>) or open any URL below on another device on the same network:
+      </p>
+      <ul id="network-url-list" class="url-list"></ul>
+      <div class="sync-footer-actions">
+        <button type="button" id="reset-demo-btn" class="secondary-btn">Reset Room Timers</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Nominate / Add Player Modal -->
+  <dialog id="consign-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="consign-dialog-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">AUCTION REGISTRY</span>
+        <h1 id="consign-dialog-title" class="modal-title">Nominate a Cricket Player</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close nomination form">✕</button>
+      </form>
+    </div>
+
+    <form id="consign-form" class="modal-form" novalidate>
+      <div class="field">
+        <label for="consign-title">Player Full Name</label>
+        <input type="text" id="consign-title" required minlength="3" maxlength="120" placeholder="e.g., Shubman Gill" data-error="consign-title-error" autofocus>
+        <div id="consign-title-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter a player name.</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="consign-category">Role</label>
+          <select id="consign-category" required>
+            <option value="Marquee">Marquee</option>
+            <option value="Batsmen">Batsmen</option>
+            <option value="Fast Bowlers">Fast Bowlers</option>
+            <option value="Spinners">Spinners</option>
+            <option value="All-Rounders">All-Rounders</option>
+            <option value="Wicketkeepers">Wicketkeepers</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="consign-country">Country</label>
+          <input type="text" id="consign-country" value="India" required maxlength="40">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="consign-starting-bid">Base Price (₹ Lakhs)</label>
+          <input type="number" id="consign-starting-bid" value="100" min="20" step="10" required data-error="consign-bid-error">
+          <div id="consign-bid-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Min ₹20 Lakhs.</div>
+        </div>
+        <div class="field">
+          <label for="consign-duration">Timer (Minutes)</label>
+          <input type="number" id="consign-duration" value="15" min="2" max="180" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="consign-subtitle">Career Stats</label>
+        <input type="text" id="consign-subtitle" placeholder="e.g., Matches: 103 • Runs: 3,216 • SR: 135.7" maxlength="160">
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">Add to Live Room</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="ipl-team-suggestions">
+    <option value="Mumbai Titans">
+    <option value="Chennai Kings">
+    <option value="Bengaluru Royals">
+    <option value="Kolkata Knights">
+    <option value="Delhi Capitals">
+    <option value="Hyderabad Sunrisers">
+    <option value="Rajasthan Royals">
+    <option value="Gujarat Giants">
+    <option value="Punjab Kings">
+    <option value="Lucknow Supergiants">
+  </datalist>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

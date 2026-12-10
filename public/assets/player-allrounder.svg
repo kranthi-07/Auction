@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Cricket All-Rounder Illustration">
+  <defs>
+    <radialGradient id="stad-all" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="60%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0d0b24"/>
+    </radialGradient>
+    <linearGradient id="gold-willow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#stad-all)"/>
+  <!-- Shield Crest -->
+  <path d="M400 95 L560 155 V305 C560 405 480 475 400 515 C320 475 240 405 240 305 V155 Z" fill="#1e1b4b" stroke="#fbbf24" stroke-width="5"/>
+  <!-- Crossed Bat & Ball Emblem -->
+  <rect x="386" y="150" width="28" height="270" rx="8" fill="url(#gold-willow)" transform="rotate(30 400 285)"/>
+  <rect x="386" y="150" width="28" height="270" rx="8" fill="url(#gold-willow)" transform="rotate(-30 400 285)"/>
+  <circle cx="400" cy="285" r="44" fill="#dc2626" stroke="#fef3c7" stroke-width="4"/>
+  <path d="M376 250 Q400 285 376 320" fill="none" stroke="#fef3c7" stroke-width="3" stroke-dasharray="5 3"/>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="1954 Leica M3 Rangefinder Camera">
+  <defs>
+    <linearGradient id="bg-cam" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#27292c"/>
+      <stop offset="100%" stop-color="#141517"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f2f3f5"/>
+      <stop offset="50%" stop-color="#cfd3d8"/>
+      <stop offset="100%" stop-color="#9aa0a6"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="38%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#7eb8da" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#1b2b3a"/>
+      <stop offset="100%" stop-color="#090c10"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-cam)"/>
+  <ellipse cx="400" cy="485" rx="250" ry="26" fill="#000" opacity="0.45"/>
+  <!-- Top Controls -->
+  <rect x="195" y="162" width="54" height="22" rx="4" fill="url(#chrome)"/>
+  <rect x="445" y="160" width="44" height="20" rx="3" fill="url(#chrome)"/>
+  <rect x="520" y="156" width="56" height="26" rx="4" fill="url(#chrome)"/>
+  <circle cx="548" cy="156" r="10" fill="#d6d9de" stroke="#7b8087" stroke-width="2"/>
+  <!-- Camera Body -->
+  <rect x="155" y="180" width="490" height="275" rx="28" fill="url(#chrome)"/>
+  <!-- Vulcanite Leatherette -->
+  <rect x="155" y="255" width="490" height="175" fill="#18191b"/>
+  <!-- Bottom Plate -->
+  <path d="M155 430 H645 V432 A28 28 0 0 1 617 460 H183 A28 28 0 0 1 155 432 Z" fill="url(#chrome)"/>
+  <!-- Viewfinder Windows -->
+  <rect x="208" y="198" width="54" height="38" rx="4" fill="#1d242b" stroke="#7b8087" stroke-width="2"/>
+  <rect x="215" y="205" width="40" height="24" rx="2" fill="#5e87a8" opacity="0.5"/>
+  <rect x="288" y="202" width="40" height="30" rx="3" fill="#23282e" stroke="#7b8087" stroke-width="2"/>
+  <rect x="372" y="204" width="24" height="26" rx="3" fill="#1b2026" stroke="#7b8087" stroke-width="2"/>
+  <!-- Red Leica-style Dot -->
+  <circle cx="565" cy="218" r="11" fill="#b91c1c"/>
+  <!-- 50mm Summicron Lens -->
+  <circle cx="400" cy="340" r="112" fill="#c7ccd1" stroke="#6d737a" stroke-width="4"/>
+  <circle cx="400" cy="340" r="96" fill="#22252a"/>
+  <circle cx="400" cy="340" r="82" fill="#d8dce0"/>
+  <circle cx="400" cy="340" r="70" fill="#14171a"/>
+  <circle cx="400" cy="340" r="56" fill="url(#glass)"/>
+  <!-- Lens Reflection -->
+  <ellipse cx="380" cy="318" rx="18" ry="10" fill="#fff" opacity="0.28" transform="rotate(-25 380 318)"/>
+  <circle cx="418" cy="356" r="7" fill="#a78bfa" opacity="0.35"/>
+</svg>

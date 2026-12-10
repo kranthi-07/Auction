@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Cricket Wicketkeeper Illustration">
+  <defs>
+    <radialGradient id="stad-wk" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#422006"/>
+      <stop offset="60%" stop-color="#271204"/>
+      <stop offset="100%" stop-color="#110701"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#stad-wk)"/>
+  <!-- Stumps behind -->
+  <g fill="#fde047" opacity="0.85">
+    <rect x="355" y="140" width="14" height="270" rx="4"/>
+    <rect x="393" y="140" width="14" height="270" rx="4"/>
+    <rect x="431" y="140" width="14" height="270" rx="4"/>
+    <rect x="358" y="132" width="40" height="8" rx="3"/>
+    <rect x="403" y="132" width="40" height="8" rx="3"/>
+  </g>
+  <!-- Wicketkeeping Gloves -->
+  <path d="M235 300 C215 245, 250 195, 295 215 L345 245 C365 265, 355 340, 325 365 L265 365 Z" fill="#f8fafc" stroke="#f59e0b" stroke-width="5"/>
+  <path d="M565 300 C585 245, 550 195, 505 215 L455 245 C435 265, 445 340, 475 365 L535 365 Z" fill="#f8fafc" stroke="#f59e0b" stroke-width="5"/>
+  <!-- Caught Ball -->
+  <circle cx="400" cy="295" r="34" fill="#dc2626" stroke="#fef3c7" stroke-width="3"/>
+  <path d="M380 272 Q400 295 380 318" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-dasharray="4 3"/>
+</svg>

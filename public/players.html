@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPL 2026 Players List (220+ Capped &amp; Uncapped) — APL Auction Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-mark" aria-label="Back to APL Auction Home">
+          <span class="brand-crest" aria-hidden="true">🏏</span>
+          <span class="brand-text">
+            <span class="brand-name">APL PLAYERS REGISTRY</span>
+            <span class="brand-sub">Complete Capped &amp; Uncapped IPL Auction Pool</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle-btn" class="pill-btn theme-btn" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+        <a href="/" class="primary-btn compact-btn nav-link-btn">
+          ← Back to Auction Home
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="hero-banner players-hero" aria-labelledby="players-title">
+      <div class="hero-content">
+        <p class="eyebrow">Official 2026 Auction Pool</p>
+        <h1 id="players-title">Complete IPL Players List — Capped to Uncapped</h1>
+        <p class="hero-desc">
+          Browse every registered marquee star, capped international, and uncapped domestic talent available for live franchise bidding.
+        </p>
+      </div>
+      <dl class="sale-metrics">
+        <div class="metric-card">
+          <dt>Total Players</dt>
+          <dd id="stat-total">0</dd>
+        </div>
+        <div class="metric-card">
+          <dt>Capped</dt>
+          <dd id="stat-capped">0</dd>
+        </div>
+        <div class="metric-card">
+          <dt>Uncapped</dt>
+          <dd id="stat-uncapped">0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="controls-bar" aria-label="Filter players list">
+      <div class="category-tabs" role="tablist" aria-label="Player cap status" id="cap-tabs">
+        <button type="button" role="tab" aria-selected="true" class="tab-btn is-active" data-cap="all">All Players</button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" data-cap="capped">Capped Only</button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" data-cap="uncapped">Uncapped Only</button>
+      </div>
+
+      <div class="search-sort-group">
+        <label class="visually-hidden" for="player-search">Search player</label>
+        <input type="search" id="player-search" class="search-input" placeholder="Search name, country, or stats…">
+
+        <label class="visually-hidden" for="season-filter">Filter by IPL season</label>
+        <select id="season-filter" class="sort-select">
+          <option value="all">All Seasons (2023 &amp; 2026)</option>
+          <option value="2023">IPL 2023 List</option>
+          <option value="2026">IPL 2026 List</option>
+        </select>
+
+        <label class="visually-hidden" for="role-filter">Filter by role</label>
+        <select id="role-filter" class="sort-select">
+          <option value="All">All Roles</option>
+          <option value="Marquee">Marquee</option>
+          <option value="Batsmen">Batsmen</option>
+          <option value="Fast Bowlers">Fast Bowlers</option>
+          <option value="Spinners">Spinners</option>
+          <option value="All-Rounders">All-Rounders</option>
+          <option value="Wicketkeepers">Wicketkeepers</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="players-table-wrap" aria-label="Players Directory">
+      <div class="players-count-bar">
+        Showing <strong id="showing-count">0</strong> players
+      </div>
+      <div class="table-scroll">
+        <table class="players-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Country</th>
+              <th>Status</th>
+              <th>Season</th>
+              <th>Role</th>
+              <th>Base Price</th>
+              <th>Matches</th>
+              <th>Key Career Stats</th>
+            </tr>
+          </thead>
+          <tbody id="players-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/players.js"></script>
+</body>
+</html>

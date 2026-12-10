@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team War Room — APL 2026 Live Auction</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-mark" aria-label="Back to Home">
+          <span class="brand-crest" aria-hidden="true">🏏</span>
+          <span class="brand-text">
+            <span class="brand-name" id="team-header-name">TEAM WAR ROOM</span>
+            <span class="brand-sub" id="team-room-subtitle">Joined Franchise Room</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="header-actions" aria-label="Team room controls">
+        <a href="/" class="pill-btn nav-link-btn">← Home</a>
+        <a href="/players.html" class="pill-btn nav-link-btn">Players List (384)</a>
+
+        <button type="button" id="copy-room-code-btn" class="copy-code-chip" title="Copy Room Code">
+          Code: <strong id="active-room-code">APL-MAIN</strong> ⧉
+        </button>
+
+        <span class="pill-btn sync-pill is-online" id="sync-status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="device-count">1 online</span>
+        </span>
+
+        <span class="pill-btn profile-pill">
+          <span class="paddle-icon" aria-hidden="true">⚑</span>
+          <span id="bidder-badge-text">Team</span>
+        </span>
+
+        <button type="button" id="theme-toggle-btn" class="pill-btn theme-btn" aria-label="Toggle dark mode">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- TEAM PURSE & SQUAD REQUIREMENTS BANNER -->
+    <section class="team-dashboard-banner" aria-label="Your Franchise Purse and Squad Requirements">
+      <div class="team-purse-summary">
+        <span class="lot-kicker">YOUR FRANCHISE</span>
+        <h1 id="your-team-title" class="team-title-h1">Your Team</h1>
+        <div class="purse-big-readout">
+          <div>
+            <span class="bid-amount-label">Remaining Purse</span>
+            <strong id="your-remaining-purse" class="stage-big-price">₹100.00 Cr</strong>
+          </div>
+          <div>
+            <span class="bid-amount-label">Spent</span>
+            <strong id="your-spent-purse">₹0 L</strong>
+          </div>
+          <div>
+            <span class="bid-amount-label">Squad Size</span>
+            <strong id="your-squad-count">0 / 25</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="requirements-grid" id="requirements-grid">
+        <!-- Populated dynamically: Batsmen, Bowlers, All-Rounders, Overseas, Substitutions -->
+      </div>
+    </section>
+
+    <div class="war-room-layout">
+      <div class="war-room-main">
+        <!-- LIVE PLAYER IN AUCTIONEER ROOM -->
+        <section id="team-live-stage" class="live-stage" aria-label="Live Player in Auctioneer Room"></section>
+
+        <!-- YOUR TEAM SQUAD & SUBSTITUTIONS -->
+        <section class="squad-section" aria-label="Your Acquired Players and Substitutions">
+          <div class="section-head-row">
+            <h2>Your Acquired Players &amp; Impact Substitutions</h2>
+            <span class="cap-inline" id="subs-counter">0 / 4 Substitutions Selected</span>
+          </div>
+          <div id="your-players-grid" class="catalog-grid compact-squad-grid"></div>
+        </section>
+
+        <!-- COMPLETED (SOLD) PLAYERS LIST -->
+        <section class="squad-section" aria-label="Completed Players List">
+          <div class="section-head-row">
+            <h2>Completed Players &amp; Winning Teams</h2>
+            <span class="cap-inline" id="completed-count">0 Sold</span>
+          </div>
+          <div class="players-table-wrap">
+            <div class="table-scroll">
+              <table class="players-table">
+                <thead>
+                  <tr>
+                    <th>Player</th>
+                    <th>Country</th>
+                    <th>Role</th>
+                    <th>Winning Team</th>
+                    <th>Sold Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="completed-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="war-room-sidebar" aria-label="All Teams Bids and Auction Rules">
+        <section class="sidebar-panel">
+          <div class="sidebar-panel-head">
+            <h2>All Teams • Purse &amp; Bids</h2>
+            <span class="pulse-badge">LIVE</span>
+          </div>
+          <ul id="all-teams-list" class="purse-list"></ul>
+        </section>
+
+        <section class="sidebar-panel">
+          <div class="sidebar-panel-head">
+            <h2>Live Bid Ticker</h2>
+          </div>
+          <ul id="live-bid-feed" class="sidebar-feed-list"></ul>
+        </section>
+
+        <section class="sidebar-panel">
+          <div class="sidebar-panel-head">
+            <h2>Official Auction Rules</h2>
+          </div>
+          <ul class="rules-list-items sidebar-rules">
+            <li><strong>Squad Target:</strong> Min 6 Batsmen/WK, 6 Bowlers, 4 All-Rounders, up to 8 Foreign (✈️) &amp; 4 Substitutions.</li>
+            <li><strong>Increments:</strong> +₹10L (&lt;₹2Cr), +₹25L (₹2–5Cr), +₹50L (₹5–10Cr), +₹1Cr (₹10Cr+).</li>
+            <li><strong>Gavel Protection:</strong> Bids in the final 60s extend the timer by +1 minute.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/team-room.js"></script>
+</body>
+</html>

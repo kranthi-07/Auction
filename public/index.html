@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APL 2026 — IPL Cricket Player Auction Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-mark" aria-label="APL 2026 Auction Home">
+          <span class="brand-crest" aria-hidden="true">🏏</span>
+          <span class="brand-text">
+            <span class="brand-name">APL AUCTION STUDIO</span>
+            <span class="brand-sub">IPL Franchise Player Auction • Multi-Device Live</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="header-actions" aria-label="Primary navigation">
+        <a href="/players.html" class="pill-btn nav-link-btn">
+          <span aria-hidden="true">📋</span>
+          <span>Players List (361)</span>
+        </a>
+
+        <button type="button" id="open-join-btn" class="pill-btn">
+          <span aria-hidden="true">🔑</span>
+          <span>Join Room</span>
+        </button>
+
+        <button type="button" id="theme-toggle-btn" class="pill-btn theme-btn" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="hero-banner home-hero" aria-labelledby="sale-title">
+      <div class="hero-content">
+        <p class="eyebrow">IPL 2026 Mega &amp; Private Franchise Auction</p>
+        <h1 id="sale-title">Run a Live Multi-Device IPL Player Auction</h1>
+        <p class="hero-desc">
+          Launch an official auction room as the Auctioneer, create a private room with a shareable code for your friends, or browse all 361 capped and uncapped IPL players.
+        </p>
+
+        <div class="home-cta-row">
+          <button type="button" id="start-auction-btn" class="primary-btn hero-cta">
+            Start Auction
+          </button>
+          <button type="button" id="create-own-auction-btn" class="accent-btn hero-cta">
+            Start Your Own Auction
+          </button>
+          <button type="button" id="hero-join-btn" class="secondary-btn hero-cta">
+            Join with Code
+          </button>
+          <a href="/players.html" class="secondary-btn hero-cta nav-link-btn">
+            Players List (361)
+          </a>
+        </div>
+      </div>
+
+      <div class="home-highlights">
+        <div class="highlight-item">
+          <span class="highlight-icon" aria-hidden="true">⚡</span>
+          <div>
+            <strong>Instant Multi-Device Sync</strong>
+            <p>Bid from phones, tablets, and laptops simultaneously using your Room Code.</p>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <span class="highlight-icon" aria-hidden="true">🏏</span>
+          <div>
+            <strong>361 Capped &amp; Uncapped Players</strong>
+            <p>Marquee stars, overseas icons, and uncapped Indian talents with real photos.</p>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <span class="highlight-icon" aria-hidden="true">🔨</span>
+          <div>
+            <strong>60s Gavel Anti-Sniping</strong>
+            <p>Late bids in the final minute automatically extend the timer across all screens.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BIG POPUP: Start Auction (Auctioneer Only — No Team Name) -->
+  <dialog id="start-auction-dialog" class="modal-dialog lot-modal" closedby="any" aria-labelledby="start-auction-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">OFFICIAL ENTRY &amp; AUCTION RULES</span>
+        <h1 id="start-auction-title" class="modal-title">Start Live IPL Player Auction</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close start auction dialog">✕</button>
+      </form>
+    </div>
+
+    <form id="start-auction-form" class="lot-modal-body" novalidate>
+      <div class="detail-media-col">
+        <div class="rules-box">
+          <h2>Official Auction Room Rules &amp; Regulations</h2>
+          <ul class="rules-list-items">
+            <li><strong>Auctioneer Role:</strong> You host the main auction floor impartially without representing any franchise team.</li>
+            <li><strong>Franchise Purse Cap:</strong> Teams operate under a ₹80 Cr – ₹120 Cr salary cap across the auction.</li>
+            <li><strong>Capped &amp; Uncapped Tiers:</strong> Capped stars open at ₹75 L – ₹2.00 Cr; uncapped players open at ₹20 L – ₹50 L.</li>
+            <li><strong>Bid Increment Schedule:</strong> +₹10 L (under ₹2 Cr), +₹25 L (₹2–5 Cr), +₹50 L (₹5–10 Cr), +₹1.00 Cr (₹10 Cr+).</li>
+            <li><strong>Gavel Anti-Sniping:</strong> Any bid in the final 60 seconds extends the timer by 1 minute for all connected teams.</li>
+          </ul>
+          <label class="checkbox-row">
+            <input type="checkbox" id="accept-rules-checkbox" required checked>
+            <span>I agree to the APL 2026 Auction Rules &amp; Fair Play Code</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="detail-bid-col">
+        <div class="field">
+          <label for="start-username">Auctioneer Name (Host)</label>
+          <span id="start-user-hint" class="hint">You are hosting as the official Auctioneer (no team affiliation)</span>
+          <input type="text" id="start-username" required minlength="2" maxlength="40" placeholder="e.g., Hugh Edmeades / Auctioneer" aria-describedby="start-user-hint" data-error="start-user-error" autofocus>
+          <div id="start-user-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter your auctioneer name.</div>
+        </div>
+
+        <div class="field">
+          <label for="start-bid-preset">Opening Bid Amount Tier</label>
+          <span id="start-bid-hint" class="hint">Select a standard opening bid tier or choose Custom Amount</span>
+          <select id="start-bid-preset" aria-describedby="start-bid-hint">
+            <option value="0">Official Player Base Price (₹20 L – ₹2.00 Cr)</option>
+            <option value="50">₹50 Lakhs (₹0.50 Cr)</option>
+            <option value="100">₹1.00 Crore (100 Lakhs)</option>
+            <option value="200">₹2.00 Crore (200 Lakhs)</option>
+            <option value="500">₹5.00 Crore (500 Lakhs)</option>
+            <option value="custom">Custom Bid Amount…</option>
+          </select>
+        </div>
+
+        <div class="field" id="start-custom-bid-wrap" hidden>
+          <label for="start-custom-bid">Custom Opening Bid (₹ Lakhs)</label>
+          <input type="number" id="start-custom-bid" min="20" step="10" value="100">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="start-purse">Franchise Purse</label>
+            <select id="start-purse">
+              <option value="10000">₹100.00 Cr (Standard)</option>
+              <option value="12000">₹120.00 Cr (Mega Auction)</option>
+              <option value="8000">₹80.00 Cr (Compact)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="start-duration">Lot Timer (Minutes)</label>
+            <input type="number" id="start-duration" value="15" min="2" max="180" required>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="primary-btn">Launch Auction Floor →</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Start Your Own Auction (Private Room Creator) -->
+  <dialog id="create-room-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="create-room-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">PRIVATE FRANCHISE ROOM</span>
+        <h1 id="create-room-title" class="modal-title">Start Your Own Auction</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close room creator">✕</button>
+      </form>
+    </div>
+
+    <form id="create-room-form" class="modal-form" novalidate>
+      <div class="field">
+        <label for="create-room-name">Auction Room Name</label>
+        <input type="text" id="create-room-name" value="Friends IPL Mega Auction" required minlength="3" maxlength="80" data-error="create-room-name-error" autofocus>
+        <div id="create-room-name-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter a room name (at least 3 characters).</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="create-team-name">Your Team Name</label>
+          <input type="text" id="create-team-name" list="ipl-team-suggestions" required minlength="2" maxlength="50" placeholder="e.g., Chennai Kings" data-error="create-team-error">
+          <div id="create-team-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter your team name.</div>
+        </div>
+        <div class="field">
+          <label for="create-username">Your Username</label>
+          <input type="text" id="create-username" required minlength="2" maxlength="40" placeholder="e.g., Captain" data-error="create-user-error">
+          <div id="create-user-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter your username.</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="create-bid-amount">Opening Bid Tier</label>
+          <select id="create-bid-amount">
+            <option value="0">Player Base Price</option>
+            <option value="50">₹50 Lakhs</option>
+            <option value="100">₹1.00 Cr</option>
+            <option value="200">₹2.00 Cr</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="create-purse">Team Purse</label>
+          <select id="create-purse">
+            <option value="10000">₹100.00 Cr</option>
+            <option value="12000">₹120.00 Cr</option>
+            <option value="8000">₹80.00 Cr</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">Create Room &amp; Generate Code</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Room Created Success Popup (Displays Shareable Code & Navigates to Auction Floor) -->
+  <dialog id="room-created-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="room-created-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">ROOM READY</span>
+        <h1 id="room-created-title" class="modal-title">Share This Code With Teammates</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close room code popup">✕</button>
+      </form>
+    </div>
+
+    <div class="modal-form">
+      <p class="form-intro">
+        Your auction room is live! Send this code to teammates on any phone, tablet, or laptop so they can click <strong>Join Room</strong> and enter.
+      </p>
+      <div class="big-code-box">
+        <span id="created-room-code-display">APL-0000</span>
+        <button type="button" id="copy-created-code-btn" class="secondary-btn">Copy Code</button>
+      </div>
+      <div class="modal-actions">
+        <a id="enter-auction-floor-link" href="/auction.html" class="primary-btn nav-link-btn">Enter Auction Floor →</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Join Room Popup (Room Code + Team Name + Username) -->
+  <dialog id="join-room-dialog" class="modal-dialog compact-modal" closedby="any" aria-labelledby="join-room-title">
+    <div class="modal-header">
+      <div>
+        <span class="lot-kicker">ENTER AUCTION ROOM</span>
+        <h1 id="join-room-title" class="modal-title">Join a Live Auction</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Close join room dialog">✕</button>
+      </form>
+    </div>
+
+    <form id="join-room-form" class="modal-form" novalidate>
+      <p class="form-intro">
+        Enter the Room Code shared by your host along with your Franchise Team Name and Username.
+      </p>
+
+      <div class="field">
+        <label for="join-room-code">Room Code</label>
+        <span id="join-code-hint" class="hint">Example: APL-4829 or APL-MAIN</span>
+        <input type="text" id="join-room-code" required minlength="4" maxlength="16" placeholder="APL-XXXX" aria-describedby="join-code-hint" data-error="join-code-error" autofocus>
+        <div id="join-code-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter a valid Room Code.</div>
+      </div>
+
+      <div class="field">
+        <label for="join-team-name">Team Name</label>
+        <input type="text" id="join-team-name" list="ipl-team-suggestions" required minlength="2" maxlength="50" placeholder="e.g., Bengaluru Royals" data-error="join-team-error">
+        <div id="join-team-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter your team name.</div>
+      </div>
+
+      <div class="field">
+        <label for="join-username">Username</label>
+        <input type="text" id="join-username" required minlength="2" maxlength="40" placeholder="e.g., Vikram" data-error="join-user-error">
+        <div id="join-user-error" class="error-msg"><span role="img" aria-label="Error">⚠</span> Enter your username.</div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">Enter Auction Floor →</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="ipl-team-suggestions">
+    <option value="Mumbai Titans">
+    <option value="Chennai Kings">
+    <option value="Bengaluru Royals">
+    <option value="Kolkata Knights">
+    <option value="Delhi Capitals">
+    <option value="Hyderabad Sunrisers">
+    <option value="Rajasthan Royals">
+    <option value="Gujarat Giants">
+    <option value="Punjab Kings">
+    <option value="Lucknow Supergiants">
+  </datalist>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/home.js"></script>
+</body>
+</html>

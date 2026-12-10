@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="1968 Patek Philippe Calatrava 18k Gold Dress Watch">
+  <defs>
+    <radialGradient id="bg-watch" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#2c2824"/>
+      <stop offset="100%" stop-color="#141210"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3dfa2"/>
+      <stop offset="45%" stop-color="#c9a252"/>
+      <stop offset="100%" stop-color="#8b6928"/>
+    </linearGradient>
+    <radialGradient id="dial" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#fbf8f1"/>
+      <stop offset="85%" stop-color="#eae2d0"/>
+      <stop offset="100%" stop-color="#d4c7ad"/>
+    </radialGradient>
+    <linearGradient id="leather" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d140e"/>
+      <stop offset="50%" stop-color="#3b2618"/>
+      <stop offset="100%" stop-color="#1a110c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-watch)"/>
+  <ellipse cx="400" cy="520" rx="220" ry="30" fill="#000" opacity="0.45"/>
+  <!-- Strap -->
+  <rect x="330" y="65" width="140" height="145" rx="14" fill="url(#leather)"/>
+  <rect x="330" y="390" width="140" height="145" rx="14" fill="url(#leather)"/>
+  <g stroke="#5e402c" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.7">
+    <line x1="344" y1="75" x2="344" y2="195"/><line x1="456" y1="75" x2="456" y2="195"/>
+    <line x1="344" y1="405" x2="344" y2="525"/><line x1="456" y1="405" x2="456" y2="525"/>
+  </g>
+  <!-- Lugs & Crown -->
+  <path d="M326 175 L350 175 L355 225 L318 225 Z" fill="url(#gold)"/>
+  <path d="M450 175 L474 175 L482 225 L445 225 Z" fill="url(#gold)"/>
+  <path d="M318 375 L355 375 L350 425 L326 425 Z" fill="url(#gold)"/>
+  <path d="M445 375 L482 375 L474 425 L450 425 Z" fill="url(#gold)"/>
+  <rect x="528" y="283" width="22" height="34" rx="5" fill="url(#gold)"/>
+  <!-- Case & Hobnail Bezel -->
+  <circle cx="400" cy="300" r="136" fill="url(#gold)"/>
+  <circle cx="400" cy="300" r="127" fill="none" stroke="#6c4f1a" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="400" cy="300" r="118" fill="#a8833b"/>
+  <!-- Dial -->
+  <circle cx="400" cy="300" r="110" fill="url(#dial)"/>
+  <!-- Hour Markers -->
+  <g fill="#b08d57" stroke="#5c441c" stroke-width="0.6">
+    <rect x="396" y="198" width="8" height="22" rx="1"/>
+    <rect x="396" y="380" width="8" height="22" rx="1"/>
+    <rect x="298" y="296" width="22" height="8" rx="1"/>
+    <rect x="480" y="296" width="22" height="8" rx="1"/>
+    <rect x="398" y="198" width="4" height="16" transform="rotate(30 400 300)"/>
+    <rect x="398" y="198" width="4" height="16" transform="rotate(60 400 300)"/>
+    <rect x="398" y="198" width="4" height="16" transform="rotate(120 400 300)"/>
+    <rect x="398" y="198" width="4" height="16" transform="rotate(150 400 300)"/>
+    <rect x="398" y="198" width="4" height="16" transform="rotate(210 400 300)"/>
+    <rect x="398" y="198" width="4" height="16" transform="rotate(240 400 300)"/>
+    <rect x="398" y="198" width="4" height="16" transform="rotate(300 400 300)"/>
+    <rect x="398" y="198" width="4" height="16" transform="rotate(330 400 300)"/>
+  </g>
+  <text x="400" y="255" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="3" fill="#3a332a">GENÈVE</text>
+  <!-- Sub-seconds -->
+  <circle cx="400" cy="352" r="24" fill="none" stroke="#8a7a62" stroke-width="0.8"/>
+  <line x1="400" y1="352" x2="414" y2="338" stroke="#2c241b" stroke-width="1.5"/>
+  <!-- Hands -->
+  <polygon points="396,304 404,304 401,232 399,232" fill="#2c241b" transform="rotate(-48 400 300)"/>
+  <polygon points="397,306 403,306 401,206 399,206" fill="#2c241b" transform="rotate(64 400 300)"/>
+  <circle cx="400" cy="300" r="6" fill="url(#gold)"/>
+</svg>
