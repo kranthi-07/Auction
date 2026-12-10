@@ -382,3 +382,7 @@ copyCreatedCodeBtn.addEventListener('click', async () => {
 
 setupDialogBehavior();
 setupFormAriaSync();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}

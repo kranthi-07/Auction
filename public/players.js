@@ -156,3 +156,7 @@ roleSelect.addEventListener('change', (e) => {
 });
 
 init();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}

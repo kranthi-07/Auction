@@ -138,6 +138,15 @@ function saveRooms(map = rooms) {
   }
 }
 
+let saveTimer = null;
+function scheduleSaveRooms() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    saveRooms();
+  }, 150);
+}
+
 // Periodic background persistence so room state is continuously saved
 setInterval(() => saveRooms(), 10000);
 
@@ -164,7 +173,15 @@ function getNetworkUrls(port) {
 }
 
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server });
+server.on('connection', (socket) => socket.setNoDelay(true));
+const wss = new WebSocketServer({ server, perMessageDeflate: false });
+
+// Keep WebSocket connections alive on mobile/tablet devices
+setInterval(() => {
+  for (const client of wss.clients) {
+    if (client.readyState === 1) client.ping();
+  }
+}, 15000);
 
 function getRoomConnectionCount(roomCode) {
   let count = 0;
@@ -319,11 +336,22 @@ async function resolvePlayerPhotoUrl(player, num) {
       // fall through to cricketer image thumbnail
     }
 
-    // 3. Reliable 400x400 cricketer portrait thumbnail for every remaining player
+    // 3. Reliable 400x400 cricketer portrait thumbnail (or local SVG avatar if offline)
     const bingThumb = `https://tse1.mm.bing.net/th?q=${encodeURIComponent(key + ' IPL cricketer')}&w=400&h=400&c=7&rs=1&p=0`;
-    photoCache[key] = bingThumb;
-    savePhotoCache();
-    return bingThumb;
+    try {
+      const probeCtrl = new AbortController();
+      const probeTimer = setTimeout(() => probeCtrl.abort(), 1200);
+      const probe = await fetch(bingThumb, { method: 'HEAD', signal: probeCtrl.signal });
+      clearTimeout(probeTimer);
+      if (probe.ok) {
+        photoCache[key] = bingThumb;
+        savePhotoCache();
+        return bingThumb;
+      }
+    } catch {
+      // offline — return local SVG avatar
+    }
+    return `/api/avatar/${num}.svg`;
   })();
 
   inFlightPhotoLookups.set(key, promise);
@@ -605,12 +633,11 @@ app.post('/api/rooms/:code/bid', (req, res) => {
   lot.bids.unshift(bidRecord);
   lot.bids = lot.bids.slice(0, 50);
 
-  saveRooms();
-
   const remainingAfter = Math.max(0, purseCap - (committed + amount));
   const cleanTeam = bidderName.replace(/\s*\([^)]*\)$/, '');
   const purseWarning = getPurseWarning(cleanTeam, remainingAfter);
 
+  // Broadcast immediately (0ms) before async disk persistence
   broadcastToRoom(code, 'lot:updated', {
     lot,
     latestBid: bidRecord,
@@ -618,6 +645,7 @@ app.post('/api/rooms/:code/bid', (req, res) => {
     purseWarning,
     extended: false
   });
+  scheduleSaveRooms();
 
   return res.status(201).json({ lot, purseWarning, extended: false, serverNow: now });
 });
@@ -724,8 +752,8 @@ app.post('/api/rooms/:code/stage', (req, res) => {
     return res.status(404).json({ error: 'Player not found in room.' });
   }
   room.featuredLotId = lotId;
-  saveRooms();
   broadcastToRoom(code, 'stage:update', { featuredLotId: lotId, lot });
+  scheduleSaveRooms();
   return res.json({ featuredLotId: lotId, lot });
 });
 
@@ -853,7 +881,6 @@ app.post('/api/rooms/:code/assign', (req, res) => {
     room.featuredLotId = nextUnsold.id;
   }
 
-  saveRooms();
   const purseWarning = getPurseWarning(teamName, Math.max(0, purseCap - (committed + finalAmount)));
   broadcastToRoom(code, 'lot:sold', {
     lot,
@@ -861,6 +888,7 @@ app.post('/api/rooms/:code/assign', (req, res) => {
     participants: room.participants,
     purseWarning
   });
+  scheduleSaveRooms();
 
   return res.json({ lot, featuredLotId: room.featuredLotId, participants: room.participants, purseWarning });
 });

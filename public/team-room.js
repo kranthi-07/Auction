@@ -118,11 +118,12 @@ function showToast(msg, variant = 'info') {
 }
 
 function isMyTeamLot(lot) {
-  const myTeam = state.profile.teamName.toLowerCase();
+  const myTeam = state.profile.teamName.trim().toLowerCase();
   if (lot.status === 'sold' && lot.soldTo) {
-    return lot.soldTo.toLowerCase().includes(myTeam);
+    return stripUser(lot.soldTo).toLowerCase() === myTeam;
   }
-  return lot.highestBidderId === state.profile.bidderId || (lot.highestBidderName || '').toLowerCase().includes(myTeam);
+  const cleanLeader = stripUser(lot.highestBidderName || '').toLowerCase();
+  return lot.highestBidderId === state.profile.bidderId || (myTeam && cleanLeader === myTeam);
 }
 
 function getMyRemainingPurse(excludeLotId = null) {
@@ -160,8 +161,6 @@ function renderTeamDashboard() {
   document.getElementById('team-header-name').textContent = state.profile.teamName.toUpperCase();
   document.getElementById('team-room-subtitle').textContent = state.roomName;
   document.getElementById('active-room-code').textContent = state.roomCode;
-  const badgeEl = document.getElementById('bidder-badge-text');
-  if (badgeEl) badgeEl.textContent = state.profile.teamName;
   document.getElementById('your-team-title').textContent = state.profile.teamName;
   document.getElementById('device-count').textContent = `${state.activeConnections} online`;
 
@@ -397,8 +396,18 @@ async function placeBid(lotId, amount) {
     })
   });
   const data = await res.json();
-  if (!res.ok) showToast(data.error || 'Bid rejected.', 'outbid');
-  else showToast(`Bid of ${formatMoney(amount)} placed!`, 'success');
+  if (!res.ok) {
+    showToast(data.error || 'Bid rejected.', 'outbid');
+    return;
+  }
+  // Instant optimistic update on bidder's own screen before WebSocket frame arrives
+  if (data.lot) {
+    const idx = state.lots.findIndex((l) => l.id === data.lot.id);
+    if (idx >= 0) state.lots[idx] = data.lot;
+    renderAll();
+    document.querySelector('#team-live-stage .stage-big-price')?.classList.add('is-bid-updating');
+  }
+  showToast(`Bid of ${formatMoney(amount)} placed!`, 'success');
 }
 
 const manualBidDialog = document.getElementById('manual-bid-dialog');
@@ -637,7 +646,11 @@ function connectWebSocket() {
       renderAll();
     }
   });
-  ws.addEventListener('close', () => setTimeout(connectWebSocket, 2000));
+  ws.addEventListener('close', () => setTimeout(connectWebSocket, 500));
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
 async function hydrateFromRest() {
@@ -661,5 +674,22 @@ async function hydrateFromRest() {
   }
 }
 
+function setupDialogBehavior() {
+  const needsClosedByFallback = !('closedBy' in HTMLDialogElement.prototype);
+  for (const dialog of document.querySelectorAll('dialog')) {
+    dialog.addEventListener('close', () => { dialog.returnValue = ''; });
+    if (needsClosedByFallback && dialog.getAttribute('closedby') === 'any') {
+      const isOutside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+      dialog.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e)) dialog.close(); });
+    }
+  }
+}
+
+setupDialogBehavior();
 hydrateFromRest();
 connectWebSocket();

@@ -471,10 +471,11 @@ function renderSidebar() {
       }
     }
     for (const lot of state.lots) {
-      if (lot.bidCount > 0 && lot.highestBidderName && lot.highestBidderName !== 'Awaiting Paddle') {
-        const key = lot.highestBidderName;
+      const teamRaw = lot.status === 'sold' ? lot.soldTo : (lot.bidCount > 0 ? lot.highestBidderName : null);
+      if (teamRaw && teamRaw !== 'Awaiting Paddle') {
+        const key = teamRaw.replace(/\s*\([^)]*\)$/, '');
         const curr = teamTotals.get(key) || { spent: 0, count: 0 };
-        curr.spent += lot.currentBid;
+        curr.spent += lot.status === 'sold' ? (lot.soldAmount || lot.currentBid) : lot.currentBid;
         curr.count += 1;
         teamTotals.set(key, curr);
       }
@@ -709,17 +710,13 @@ function renderCatalog() {
 
   catalogEl.innerHTML = lots
     .map((lot) => {
-      const remaining = lot.endsAt - now;
-      const isEnded = remaining <= 0;
-      const isUrgent = !isEnded && remaining <= 120_000;
+      const isSold = lot.status === 'sold';
       const isLeading = lot.highestBidderId === state.profile.bidderId;
       const isWatched = state.watchlist.has(lot.id);
-      const nextBid = getNextMinBid(lot);
 
       let statusBadge = `<span class="badge">Live • ${lot.bidCount} ${lot.bidCount === 1 ? 'Bid' : 'Bids'}</span>`;
-      if (isEnded) statusBadge = `<span class="badge is-ended">${lot.bidCount > 0 ? 'Sold' : 'Unsold'}</span>`;
+      if (isSold) statusBadge = `<span class="badge is-ended">Sold</span>`;
       else if (isLeading) statusBadge = `<span class="badge is-leading">Your Team Leads</span>`;
-      else if (isUrgent) statusBadge = `<span class="badge is-urgent">Going Once!</span>`;
 
       return `
         <article class="lot-card ${isLeading ? 'is-leading' : ''}" data-lot-id="${escapeHtml(lot.id)}">
@@ -851,12 +848,6 @@ function renderLotDialog(lot) {
       </div>
     </div>
   `;
-
-  document.getElementById('modal-custom-bid-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const amount = Number(document.getElementById('custom-bid-input').value);
-    await submitBid(lot.id, amount);
-  });
 }
 
 async function submitBid(lotId, amount) {
@@ -1285,8 +1276,12 @@ function connectWebSocket() {
 
   ws.addEventListener('close', () => {
     syncStatusBtn.classList.remove('is-online');
-    setTimeout(connectWebSocket, 2000);
+    setTimeout(connectWebSocket, 500);
   });
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
 async function hydrateFromRest() {
