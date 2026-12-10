@@ -421,8 +421,13 @@ function renderLiveStage() {
     </span>
   `).join('') || '<span class="stage-bid-pill">Awaiting opening bid</span>';
 
+  const stageAccent = lot.soldColor || lot.highestBidderColor || 'var(--accent)';
+  const auctionedTeam = lot.status === 'sold'
+    ? `Auctioned to: ${lot.soldTo}`
+    : (lot.bidCount > 0 ? `Leading Bid: ${lot.highestBidderName}` : 'Awaiting Team Bids');
+
   liveStageEl.innerHTML = `
-    <div class="stage-card">
+    <div class="stage-card" style="--stage-accent: ${escapeHtml(stageAccent)}">
       <div class="stage-header-bar">
         <div class="stage-live-tag">
           <span class="pulse-dot" aria-hidden="true"></span>
@@ -454,17 +459,32 @@ function renderLiveStage() {
           </div>
 
           <div class="assign-bar">
-            <select id="assign-team-select" class="sort-select" aria-label="Select team to assign player">
+            <select id="assign-team-select" class="sort-select" aria-label="Select joined team to assign player">
               ${(() => {
-                const defaultTeams = ['Mumbai Titans', 'Chennai Kings', 'Bengaluru Royals', 'Kolkata Knights', 'Delhi Capitals', 'Hyderabad Sunrisers', 'Rajasthan Royals', 'Gujarat Giants', 'Punjab Kings', 'Lucknow Supergiants'];
-                const joined = state.participants.filter((p) => p.teamName && p.teamName !== 'Auctioneer').map((p) => p.teamName);
-                const allTeams = [...new Set([...joined, ...defaultTeams])];
+                const joined = [...new Set(
+                  state.participants
+                    .filter((p) => p.teamName && p.teamName !== 'Auctioneer')
+                    .map((p) => p.teamName)
+                )];
+                if (joined.length === 0) {
+                  return '<option value="">No teams joined yet…</option>';
+                }
                 const leadingClean = (lot.highestBidderName || '').replace(/\s*\([^)]*\)$/, '');
-                return allTeams.map((t) => `<option value="${escapeHtml(t)}" ${t === leadingClean ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+                return joined.map((t) => `<option value="${escapeHtml(t)}" ${t === leadingClean ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
               })()}
             </select>
-            <input type="number" id="assign-amount-input" class="search-input assign-amt" value="${lot.currentBid}" min="20" step="10" aria-label="Final sold amount in Lakhs">
-            <button type="button" class="primary-btn compact-stage-btn" data-stage-action="assign" ${lot.status === 'sold' ? 'disabled' : ''}>
+            ${(() => {
+              const isCr = lot.currentBid >= 100;
+              const displayVal = isCr ? (lot.currentBid / 100).toFixed(2) : lot.currentBid;
+              return `
+                <input type="number" id="assign-amount-input" class="search-input assign-amt" value="${displayVal}" min="0.1" step="0.05" aria-label="Bid amount">
+                <select id="assign-unit-select" class="sort-select" aria-label="Bid unit">
+                  <option value="lakhs" ${!isCr ? 'selected' : ''}>Lakhs (L)</option>
+                  <option value="crores" ${isCr ? 'selected' : ''}>Crores (Cr)</option>
+                </select>
+              `;
+            })()}
+            <button type="button" class="primary-btn compact-stage-btn" data-stage-action="assign" ${lot.status === 'sold' || state.participants.filter((p) => p.teamName && p.teamName !== 'Auctioneer').length === 0 ? 'disabled' : ''}>
               ${lot.status === 'sold' ? 'Sold ✓' : 'Move to Team 🔨'}
             </button>
           </div>
@@ -473,31 +493,22 @@ function renderLiveStage() {
         <div class="stage-bidding-col">
           <div class="stage-bid-readout">
             <div>
-              <span class="bid-amount-label">${lot.bidCount > 0 ? 'Current Highest Bid' : 'Base Price'}</span>
-              <div class="stage-big-price">${formatMoney(lot.currentBid)}</div>
-              <div class="reserve-pill ${lot.bidCount > 0 ? 'is-met' : ''}">
-                ${lot.bidCount > 0 ? `Leading: ${escapeHtml(lot.highestBidderName)}` : 'No bids placed yet'}
+              <span class="bid-amount-label">${lot.status === 'sold' ? 'Final Sold Price' : (lot.bidCount > 0 ? 'Current Highest Bid' : 'Base Price')}</span>
+              <div class="stage-big-price">${formatMoney(lot.soldAmount || lot.currentBid)}</div>
+              <div class="team-auctioned-pill" style="--team-color: ${escapeHtml(stageAccent)}">
+                ${escapeHtml(auctionedTeam)}
               </div>
             </div>
             <div class="timer-box">
               <span class="bid-amount-label">Gavel Timer</span>
               <div class="stage-timer ${isUrgent ? 'is-urgent' : ''}" data-timer-lot="${escapeHtml(lot.id)}">
-                ${formatCountdown(remaining)}
+                ${lot.status === 'sold' ? 'SOLD' : formatCountdown(remaining)}
               </div>
             </div>
           </div>
-
-          <div class="stage-quick-bids">
-            <button type="button" class="primary-btn stage-bid-btn" data-stage-bid="${nextMin}" ${isEnded || isLeading ? 'disabled' : ''}>
-              ${isEnded ? 'Closed' : isLeading ? 'Leading' : `Bid ${formatMoney(nextMin)}`}
-            </button>
-            <button type="button" class="quick-bid-btn" data-stage-bid="${nextMin + inc}" ${isEnded || isLeading ? 'disabled' : ''}>
-              ${formatMoney(nextMin + inc)}
-            </button>
-            <button type="button" class="quick-bid-btn" data-stage-bid="${nextMin + inc * 2}" ${isEnded || isLeading ? 'disabled' : ''}>
-              ${formatMoney(nextMin + inc * 2)}
-            </button>
-          </div>
+          <p class="anti-snipe-note">
+            Auctioneer Console: Teams bid live from their Joined Team Rooms. Use <strong>Move to Team</strong> to finalize the hammer.
+          </p>
         </div>
       </div>
     </div>
@@ -587,35 +598,25 @@ function renderCatalog() {
           <div class="lot-footer">
             <div class="bid-summary-row">
               <div>
-                <span class="bid-amount-label">${lot.bidCount > 0 ? 'Current Bid' : 'Base Price'}</span>
-                <span class="bid-amount-value">${formatMoney(lot.currentBid)}</span>
+                <span class="bid-amount-label">${lot.status === 'sold' ? 'Auctioned Price' : (lot.bidCount > 0 ? 'Current Bid' : 'Base Price')}</span>
+                <span class="bid-amount-value">${formatMoney(lot.soldAmount || lot.currentBid)}</span>
               </div>
               <div class="timer-box">
                 <div class="timer-value ${isUrgent ? 'is-urgent' : ''}" data-timer-lot="${escapeHtml(lot.id)}">
-                  ${formatCountdown(remaining)}
+                  ${lot.status === 'sold' ? 'SOLD' : formatCountdown(remaining)}
                 </div>
-                <div class="reserve-pill ${lot.bidCount > 0 ? 'is-met' : ''}">
-                  ${escapeHtml(lot.highestBidderName)}
+                <div class="reserve-pill ${lot.bidCount > 0 || lot.status === 'sold' ? 'is-met' : ''}">
+                  ${lot.status === 'sold' ? `To: ${escapeHtml(lot.soldTo)}` : escapeHtml(lot.highestBidderName)}
                 </div>
               </div>
             </div>
 
-            <div class="card-actions three-col">
+            <div class="card-actions">
               <button type="button" class="secondary-btn" data-action="stage" data-lot-id="${escapeHtml(lot.id)}" title="Put player on live auction stage">
-                Stage
+                Put on Stage
               </button>
-              <button type="button" class="secondary-btn" data-action="inspect" data-lot-id="${escapeHtml(lot.id)}">
-                Profile
-              </button>
-              <button
-                type="button"
-                class="primary-btn"
-                data-action="quick-bid"
-                data-lot-id="${escapeHtml(lot.id)}"
-                data-amount="${nextBid}"
-                ${isEnded || isLeading ? 'disabled' : ''}
-              >
-                ${isEnded ? (lot.bidCount > 0 ? 'Sold' : 'Unsold') : isLeading ? 'Leading' : `Bid ${formatMoney(nextBid)}`}
+              <button type="button" class="primary-btn" data-action="inspect" data-lot-id="${escapeHtml(lot.id)}">
+                Player Profile
               </button>
             </div>
           </div>
@@ -672,46 +673,20 @@ function renderLotDialog(lot) {
       <div class="live-bid-panel">
         <div class="panel-top-stats">
           <div>
-            <span class="bid-amount-label">${lot.bidCount > 0 ? 'Current Highest Bid' : 'Base Price'}</span>
-            <div class="big-price">${formatMoney(lot.currentBid)}</div>
-            <span class="reserve-pill ${lot.bidCount > 0 ? 'is-met' : ''}">
-              ${lot.bidCount > 0 ? `Held by ${escapeHtml(lot.highestBidderName)}` : 'Awaiting Opening Paddle'}
+            <span class="bid-amount-label">${lot.status === 'sold' ? 'Auctioned Price' : (lot.bidCount > 0 ? 'Current Highest Bid' : 'Base Price')}</span>
+            <div class="big-price">${formatMoney(lot.soldAmount || lot.currentBid)}</div>
+            <span class="reserve-pill ${lot.bidCount > 0 || lot.status === 'sold' ? 'is-met' : ''}">
+              ${lot.status === 'sold' ? `Auctioned to ${escapeHtml(lot.soldTo)}` : (lot.bidCount > 0 ? `Held by ${escapeHtml(lot.highestBidderName)}` : 'Awaiting Opening Paddle')}
             </span>
           </div>
           <div class="timer-box">
             <span class="bid-amount-label">Gavel Countdown</span>
             <div class="timer-value ${isUrgent ? 'is-urgent' : ''}" data-timer-lot="${escapeHtml(lot.id)}">
-              ${formatCountdown(remaining)}
+              ${lot.status === 'sold' ? 'SOLD' : formatCountdown(remaining)}
             </div>
             ${lot.extendedCount > 0 ? `<span class="reserve-pill">Extended ×${lot.extendedCount}</span>` : ''}
           </div>
         </div>
-
-        <div class="quick-bid-grid">
-          <button type="button" class="quick-bid-btn" data-modal-bid="${nextMin}" ${isEnded || isLeading ? 'disabled' : ''}>
-            ${formatMoney(nextMin)}
-          </button>
-          <button type="button" class="quick-bid-btn" data-modal-bid="${nextMin + inc}" ${isEnded || isLeading ? 'disabled' : ''}>
-            ${formatMoney(nextMin + inc)}
-          </button>
-          <button type="button" class="quick-bid-btn" data-modal-bid="${nextMin + inc * 2}" ${isEnded || isLeading ? 'disabled' : ''}>
-            ${formatMoney(nextMin + inc * 2)}
-          </button>
-        </div>
-
-        <form id="modal-custom-bid-form" class="custom-bid-form">
-          <label for="custom-bid-input" class="bid-amount-label">Or enter custom bid in ₹ Lakhs (Min ${nextMin} L / ${formatMoney(nextMin)})</label>
-          <div class="custom-bid-row">
-            <input type="number" id="custom-bid-input" min="${nextMin}" step="10" value="${nextMin}" required ${isEnded || isLeading ? 'disabled' : ''}>
-            <button type="submit" class="primary-btn" ${isEnded || isLeading ? 'disabled' : ''}>
-              ${isEnded ? 'Gavel Closed' : isLeading ? 'You Are Leading' : 'Raise Paddle'}
-            </button>
-          </div>
-        </form>
-
-        <p class="anti-snipe-note">
-          Gavel protection: bids in the final 60s extend the timer by 1 minute for all teammates in ${escapeHtml(state.roomCode)}.
-        </p>
       </div>
 
       <div class="bid-history-wrap">
@@ -875,7 +850,13 @@ liveStageEl?.addEventListener('click', async (e) => {
 
     if (action === 'assign' && current) {
       const teamName = document.getElementById('assign-team-select')?.value;
-      const amount = Number(document.getElementById('assign-amount-input')?.value);
+      if (!teamName) {
+        showToast('Wait for a team to join the room first.', 'outbid');
+        return;
+      }
+      const rawVal = Number(document.getElementById('assign-amount-input')?.value);
+      const unit = document.getElementById('assign-unit-select')?.value || 'lakhs';
+      const amount = unit === 'crores' ? Math.round(rawVal * 100) : Math.round(rawVal);
       const res = await fetch(`/api/rooms/${encodeURIComponent(state.roomCode)}/assign`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1076,6 +1057,8 @@ function connectWebSocket() {
       case 'room:participants':
         state.participants = msg.payload.participants || [];
         renderRoomHeader();
+        renderLiveStage();
+        renderSidebar();
         break;
 
       case 'lot:updated': {

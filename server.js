@@ -12,6 +12,17 @@ const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 const ROOMS_FILE = path.join(DATA_DIR, 'rooms.json');
 const PHOTO_CACHE_FILE = path.join(DATA_DIR, 'photo-cache.json');
+const FRANCHISE_COLORS = [
+  { id: 'blue', name: 'Royal Blue', hex: '#1d4ed8' },
+  { id: 'gold', name: 'Amber Gold', hex: '#d97706' },
+  { id: 'crimson', name: 'Crimson Red', hex: '#dc2626' },
+  { id: 'emerald', name: 'Emerald Green', hex: '#059669' },
+  { id: 'purple', name: 'Royal Purple', hex: '#7c3aed' },
+  { id: 'orange', name: 'Sunriser Orange', hex: '#ea580c' },
+  { id: 'teal', name: 'Ocean Teal', hex: '#0891b2' },
+  { id: 'pink', name: 'Pink Royals', hex: '#db2777' }
+];
+
 const ANTI_SNIPE_WINDOW_MS = 60 * 1000;
 const ANTI_SNIPE_EXTENSION_MS = 60 * 1000;
 
@@ -179,7 +190,12 @@ app.get('/api/players', (_req, res) => {
 
 const DIRECT_PLAYER_PHOTOS = {
   'Abhishek Sharma': 'https://www.bcci.tv/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dsquad%252F65346.png%26brand%3Dbcci%26fallback%3Dfallback-player-men&w=640&q=75',
-  'Ravi Bishnoi': 'https://www.bcci.tv/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dsquad%252F70430.png%26brand%3Dbcci%26fallback%3Dfallback-player-men&w=640&q=75'
+  'Ravi Bishnoi': 'https://www.bcci.tv/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dsquad%252F70430.png%26brand%3Dbcci%26fallback%3Dfallback-player-men&w=640&q=75',
+  'Varun Chakaravarthy': 'https://www.bcci.tv/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dsquad%252F68649.png%26brand%3Dbcci%26fallback%3Dfallback-player-men&w=640&q=75',
+  'Harshal Patel': 'https://www.bcci.tv/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dsquad%252F16096.png%26brand%3Dbcci&w=640&q=75',
+  'Shardul Thakur': 'https://www.bcci.tv/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dsquad%252F65345.png%26brand%3Dbcci&w=640&q=75',
+  'Mukesh Kumar': 'https://www.bcci.tv/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dsquad%252F11326.png%26brand%3Dbcci&w=640&q=75',
+  'Shashank Singh': 'https://www.bcci.tv/_next/image?url=%2Fapi%2Fteam-assets%3Fpathname%3Dsquad%252F63520.png%26brand%3Dbcci&w=640&q=75'
 };
 
 const inFlightPhotoLookups = new Map();
@@ -261,6 +277,19 @@ async function resolvePlayerPhotoUrl(player, num) {
           photoCache[key] = page.thumbnail.source;
           savePhotoCache();
           return page.thumbnail.source;
+        }
+      }
+
+      // 3. Wikimedia Commons File search for "<Name> cricket"
+      const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(key + ' cricket')}&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json`;
+      const commonsData = await fetchWikiThumb(commonsUrl);
+      const files = Object.values(commonsData?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+      for (const file of files) {
+        const thumbUrl = file?.imageinfo?.[0]?.thumburl || file?.imageinfo?.[0]?.url;
+        if (thumbUrl && titleMatchesPlayer(file.title, key) && /\.(jpe?g|png|webp)(\?|$)/i.test(thumbUrl)) {
+          photoCache[key] = thumbUrl;
+          savePhotoCache();
+          return thumbUrl;
         }
       }
     } catch {
@@ -388,22 +417,27 @@ app.post('/api/rooms', (req, res) => {
   });
 });
 
-// Get room state
+// Get room state + available team colors
 app.get('/api/rooms/:code', (req, res) => {
   const code = String(req.params.code || '').trim().toUpperCase();
   const room = rooms.get(code);
   if (!room) {
     return res.status(404).json({ error: `Auction room "${code}" was not found. Check the code and try again.` });
   }
+  const takenColors = new Set(
+    (room.participants || []).map((p) => p.teamColor).filter(Boolean)
+  );
+  const availableColors = FRANCHISE_COLORS.filter((c) => !takenColors.has(c.hex));
   return res.json({
     room,
+    availableColors,
     activeConnections: getRoomConnectionCount(code),
     networkUrls: getNetworkUrls(PORT),
     serverNow: Date.now()
   });
 });
 
-// Join an existing room with Code, Team Name, and Username
+// Join an existing room with Code, Team Name, Username, and unique Team Color
 app.post('/api/rooms/:code/join', (req, res) => {
   const code = String(req.params.code || '').trim().toUpperCase();
   const room = rooms.get(code);
@@ -414,20 +448,38 @@ app.post('/api/rooms/:code/join', (req, res) => {
   const username = String(req.body?.username || '').trim().slice(0, 40);
   const teamName = String(req.body?.teamName || '').trim().slice(0, 50);
   const participantId = String(req.body?.participantId || `user-${Date.now().toString(36)}`).trim();
+  const requestedColor = String(req.body?.teamColor || '').trim();
 
   if (!username || !teamName) {
     return res.status(400).json({ error: 'Both Team Name and Username are required to join.' });
+  }
+
+  const takenByOthers = new Set(
+    room.participants
+      .filter((p) => p.id !== participantId && p.teamColor)
+      .map((p) => p.teamColor)
+  );
+
+  let teamColor = requestedColor;
+  if (!teamColor || takenByOthers.has(teamColor)) {
+    const firstFree = FRANCHISE_COLORS.find((c) => !takenByOthers.has(c.hex));
+    if (requestedColor && takenByOthers.has(requestedColor)) {
+      return res.status(409).json({ error: 'That team color was just chosen by another team. Please pick another color.' });
+    }
+    teamColor = firstFree ? firstFree.hex : '#1d4ed8';
   }
 
   const existing = room.participants.find((p) => p.id === participantId);
   if (existing) {
     existing.username = username;
     existing.teamName = teamName;
+    existing.teamColor = teamColor;
   } else {
     room.participants.push({
       id: participantId,
       username,
       teamName,
+      teamColor,
       role: 'Franchise',
       joinedAt: Date.now()
     });
@@ -436,7 +488,7 @@ app.post('/api/rooms/:code/join', (req, res) => {
   saveRooms();
   broadcastToRoom(code, 'room:participants', { participants: room.participants });
 
-  return res.json({ room, serverNow: Date.now() });
+  return res.json({ room, teamColor, serverNow: Date.now() });
 });
 
 // Place bid inside a room
@@ -451,6 +503,8 @@ app.post('/api/rooms/:code/bid', (req, res) => {
   const amount = Number(req.body?.amount);
   const bidderId = String(req.body?.bidderId || '').trim();
   const bidderName = String(req.body?.bidderName || '').trim().slice(0, 60);
+  const participant = room.participants.find((p) => p.id === bidderId);
+  const teamColor = String(req.body?.teamColor || participant?.teamColor || '#1d4ed8').trim();
 
   if (!bidderId || !bidderName) {
     return res.status(400).json({ error: 'Team Name & Username are required before bidding.' });
@@ -498,6 +552,7 @@ app.post('/api/rooms/:code/bid', (req, res) => {
     amount,
     bidderId,
     bidderName,
+    teamColor,
     timestamp: now
   };
 
@@ -505,6 +560,7 @@ app.post('/api/rooms/:code/bid', (req, res) => {
   lot.bidCount += 1;
   lot.highestBidderId = bidderId;
   lot.highestBidderName = bidderName;
+  lot.highestBidderColor = teamColor;
   lot.reserveMet = lot.reservePrice ? amount >= lot.reservePrice : true;
   lot.bids.unshift(bidRecord);
   lot.bids = lot.bids.slice(0, 50);
@@ -638,11 +694,16 @@ app.post('/api/rooms/:code/assign', (req, res) => {
   const finalAmount = Number.isFinite(amount) && amount >= lot.startingBid ? amount : lot.currentBid;
   const now = Date.now();
 
+  const participant = room.participants.find((p) => p.teamName === teamName);
+  const soldColor = participant?.teamColor || lot.highestBidderColor || '#059669';
+
   lot.status = 'sold';
   lot.soldTo = teamName;
   lot.soldAmount = finalAmount;
+  lot.soldColor = soldColor;
   lot.currentBid = finalAmount;
   lot.highestBidderName = teamName;
+  lot.highestBidderColor = soldColor;
   lot.endsAt = now;
 
   // Ensure team is registered in participants if not already

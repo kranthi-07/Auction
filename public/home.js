@@ -166,8 +166,8 @@ startAuctionForm.addEventListener('submit', async (e) => {
 // Start Your Own Auction
 document.getElementById('create-own-auction-btn').addEventListener('click', () => {
   const p = getOrCreateProfile();
-  document.getElementById('create-team-name').value = p.teamName === 'Auctioneer' ? 'Chennai Kings' : p.teamName;
-  document.getElementById('create-username').value = p.username;
+  document.getElementById('create-team-name').value = p.teamName === 'Auctioneer' || p.teamName === 'Mumbai Titans' ? '' : p.teamName;
+  document.getElementById('create-username').value = p.username === 'Manager' ? '' : p.username;
   createRoomDialog.showModal();
 });
 
@@ -212,11 +212,103 @@ createRoomForm.addEventListener('submit', async (e) => {
   roomCreatedDialog.showModal();
 });
 
+const DEFAULT_FRANCHISE_COLORS = [
+  { id: 'blue', name: 'Royal Blue', hex: '#1d4ed8' },
+  { id: 'gold', name: 'Amber Gold', hex: '#d97706' },
+  { id: 'crimson', name: 'Crimson Red', hex: '#dc2626' },
+  { id: 'emerald', name: 'Emerald Green', hex: '#059669' },
+  { id: 'purple', name: 'Royal Purple', hex: '#7c3aed' },
+  { id: 'orange', name: 'Sunriser Orange', hex: '#ea580c' },
+  { id: 'teal', name: 'Ocean Teal', hex: '#0891b2' },
+  { id: 'pink', name: 'Pink Royals', hex: '#db2777' }
+];
+
+const joinColorPicker = document.getElementById('join-color-picker');
+const joinTeamColorInput = document.getElementById('join-team-color');
+const joinColorStatus = document.getElementById('join-color-status');
+const joinRoomCodeInput = document.getElementById('join-room-code');
+
+function renderJoinColors(colors) {
+  if (!joinColorPicker) return;
+  if (!colors.length) {
+    joinColorPicker.innerHTML = '<span class="hint">All preset colors are taken in this room.</span>';
+    joinTeamColorInput.value = '#475569';
+    return;
+  }
+  const currentSelected = colors.some((c) => c.hex === joinTeamColorInput.value)
+    ? joinTeamColorInput.value
+    : colors[0].hex;
+  joinTeamColorInput.value = currentSelected;
+
+  joinColorPicker.innerHTML = colors
+    .map(
+      (c) => `
+      <button
+        type="button"
+        class="color-swatch-btn ${c.hex === currentSelected ? 'is-selected' : ''}"
+        data-color-hex="${c.hex}"
+        title="${c.name}"
+        aria-label="${c.name}"
+        aria-checked="${c.hex === currentSelected}"
+        role="radio"
+        style="--swatch: ${c.hex}"
+      >
+        <span class="swatch-dot"></span>
+        <span class="swatch-name">${c.name}</span>
+      </button>
+    `
+    )
+    .join('');
+}
+
+async function refreshAvailableColorsForCode(code) {
+  const clean = (code || '').trim().toUpperCase();
+  if (clean.length < 4) {
+    if (joinColorStatus) joinColorStatus.textContent = '(Enter room code to check taken colors)';
+    renderJoinColors(DEFAULT_FRANCHISE_COLORS);
+    return;
+  }
+  try {
+    const res = await fetch(`/api/rooms/${encodeURIComponent(clean)}`);
+    if (!res.ok) {
+      if (joinColorStatus) joinColorStatus.textContent = '(Room not found yet)';
+      renderJoinColors(DEFAULT_FRANCHISE_COLORS);
+      return;
+    }
+    const data = await res.json();
+    const avail = data.availableColors || DEFAULT_FRANCHISE_COLORS;
+    if (joinColorStatus) joinColorStatus.textContent = `(${avail.length} colors available in ${clean})`;
+    renderJoinColors(avail);
+  } catch {
+    renderJoinColors(DEFAULT_FRANCHISE_COLORS);
+  }
+}
+
+joinColorPicker?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-color-hex]');
+  if (!btn) return;
+  joinTeamColorInput.value = btn.dataset.colorHex;
+  for (const el of joinColorPicker.querySelectorAll('.color-swatch-btn')) {
+    const active = el === btn;
+    el.classList.toggle('is-selected', active);
+    el.setAttribute('aria-checked', String(active));
+  }
+});
+
+let colorFetchTimer;
+joinRoomCodeInput?.addEventListener('input', () => {
+  clearTimeout(colorFetchTimer);
+  colorFetchTimer = setTimeout(() => refreshAvailableColorsForCode(joinRoomCodeInput.value), 220);
+});
+
 // Join Room
 const openJoinHandler = () => {
   const p = getOrCreateProfile();
-  document.getElementById('join-team-name').value = p.teamName === 'Auctioneer' ? 'Bengaluru Royals' : p.teamName;
-  document.getElementById('join-username').value = p.username;
+  document.getElementById('join-team-name').value = p.teamName === 'Auctioneer' || p.teamName === 'Mumbai Titans' ? '' : p.teamName;
+  document.getElementById('join-username').value = p.username === 'Manager' ? '' : p.username;
+  const savedCode = localStorage.getItem('apl_room_code') || '';
+  if (savedCode && !joinRoomCodeInput.value) joinRoomCodeInput.value = savedCode;
+  refreshAvailableColorsForCode(joinRoomCodeInput.value);
   joinRoomDialog.showModal();
 };
 document.getElementById('open-join-btn').addEventListener('click', openJoinHandler);
@@ -232,7 +324,10 @@ joinRoomForm.addEventListener('submit', async (e) => {
   const code = document.getElementById('join-room-code').value.trim().toUpperCase();
   const teamName = document.getElementById('join-team-name').value;
   const username = document.getElementById('join-username').value;
+  const teamColor = joinTeamColorInput.value || '#1d4ed8';
   const profile = saveProfile(teamName, username);
+  profile.teamColor = teamColor;
+  localStorage.setItem('apl_profile_v2', JSON.stringify(profile));
 
   const res = await fetch(`/api/rooms/${encodeURIComponent(code)}/join`, {
     method: 'POST',
@@ -240,12 +335,14 @@ joinRoomForm.addEventListener('submit', async (e) => {
     body: JSON.stringify({
       participantId: profile.bidderId,
       teamName,
-      username
+      username,
+      teamColor
     })
   });
   const data = await res.json();
   if (!res.ok) {
-    showToast(data.error || 'Room code not found.', 'outbid');
+    showToast(data.error || 'Could not join room.', 'outbid');
+    refreshAvailableColorsForCode(code);
     return;
   }
 

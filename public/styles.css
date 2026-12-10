@@ -1909,3 +1909,61 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
 }
+
+/* === Franchise Color Picker & Minimal Dynamic Hero Accent === */
+.color-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.45rem;
+}
+
+.color-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 38px;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.color-swatch-btn.is-selected {
+  border-color: var(--swatch, var(--ink));
+  background: var(--surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--swatch, var(--ink)) 25%, transparent);
+}
+
+.swatch-dot {
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  background: var(--swatch, var(--accent));
+  flex-shrink: 0;
+}
+
+/* Minimal Broadcast Stage Accent controlled by bidding team's color */
+.stage-card {
+  border: 1.5px solid var(--stage-accent, var(--accent));
+  border-block-start: 5px solid var(--stage-accent, var(--accent));
+  transition: border-color 0.25s ease;
+}
+
+.stage-live-tag {
+  color: var(--stage-accent, var(--accent-strong));
+}
+
+.team-auctioned-pill {
+  display: inline-block;
+  margin-block-start: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--team-color, var(--accent));
+}

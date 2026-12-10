@@ -204,8 +204,10 @@ function renderLiveStage() {
   const inc = getMinIncrement(lot.currentBid);
   const nextMin = getNextMinBid(lot);
 
+  const stageAccent = lot.soldColor || lot.highestBidderColor || 'var(--accent)';
+
   stageEl.innerHTML = `
-    <div class="stage-card">
+    <div class="stage-card" style="--stage-accent: ${escapeHtml(stageAccent)}">
       <div class="stage-header-bar">
         <div class="stage-live-tag">
           <span class="pulse-dot" aria-hidden="true"></span>
@@ -327,7 +329,8 @@ async function placeBid(lotId, amount) {
       lotId,
       amount,
       bidderId: state.profile.bidderId,
-      bidderName: `${state.profile.teamName} (${state.profile.username})`
+      bidderName: `${state.profile.teamName} (${state.profile.username})`,
+      teamColor: state.profile.teamColor || '#1d4ed8'
     })
   });
   const data = await res.json();
