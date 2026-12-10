@@ -491,13 +491,13 @@ function renderLiveStage() {
         </div>
 
         <div class="stage-bidding-col">
+          <div class="bidding-team-top-pill" style="--team-color: ${escapeHtml(stageAccent)}">
+            ${escapeHtml(auctionedTeam)}
+          </div>
           <div class="stage-bid-readout">
             <div>
               <span class="bid-amount-label">${lot.status === 'sold' ? 'Final Sold Price' : (lot.bidCount > 0 ? 'Current Highest Bid' : 'Base Price')}</span>
               <div class="stage-big-price">${formatMoney(lot.soldAmount || lot.currentBid)}</div>
-              <div class="team-auctioned-pill" style="--team-color: ${escapeHtml(stageAccent)}">
-                ${escapeHtml(auctionedTeam)}
-              </div>
             </div>
             <div class="timer-box">
               <span class="bid-amount-label">Gavel Timer</span>
@@ -1036,7 +1036,12 @@ function connectWebSocket() {
 
       case 'stage:update':
         state.featuredLotId = msg.payload.featuredLotId;
+        if (msg.payload.lot) {
+          const idx = state.lots.findIndex((l) => l.id === msg.payload.lot.id);
+          if (idx >= 0) state.lots[idx] = msg.payload.lot;
+        }
         renderLiveStage();
+        renderCatalog();
         break;
 
       case 'lot:sold': {

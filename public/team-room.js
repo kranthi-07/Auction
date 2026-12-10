@@ -114,12 +114,16 @@ function getTeamSpendMap() {
   return map;
 }
 
+function stripUser(name = '') {
+  return String(name).replace(/\s*\([^)]*\)$/, '').trim();
+}
+
 function renderTeamDashboard() {
   document.getElementById('team-header-name').textContent = state.profile.teamName.toUpperCase();
-  document.getElementById('team-room-subtitle').textContent = `${state.roomName} • Manager: ${state.profile.username}`;
+  document.getElementById('team-room-subtitle').textContent = state.roomName;
   document.getElementById('active-room-code').textContent = state.roomCode;
-  document.getElementById('bidder-badge-text').textContent = `${state.profile.teamName} • ${state.profile.username}`;
-  document.getElementById('your-team-title').textContent = `${state.profile.teamName} (${state.profile.username})`;
+  document.getElementById('bidder-badge-text').textContent = state.profile.teamName;
+  document.getElementById('your-team-title').textContent = state.profile.teamName;
   document.getElementById('device-count').textContent = `${state.activeConnections} online`;
 
   const myLots = state.lots.filter(isMyTeamLot);
@@ -204,10 +208,12 @@ function renderLiveStage() {
   const inc = getMinIncrement(lot.currentBid);
   const nextMin = getNextMinBid(lot);
 
-  const stageAccent = lot.soldColor || lot.highestBidderColor || 'var(--accent)';
+  const teamPillText = lot.status === 'sold'
+    ? `Auctioned to: ${stripUser(lot.soldTo)}`
+    : (lot.bidCount > 0 ? `Bidding Team: ${stripUser(lot.highestBidderName)}` : 'Awaiting Team Bids');
 
   stageEl.innerHTML = `
-    <div class="stage-card" style="--stage-accent: ${escapeHtml(stageAccent)}">
+    <div class="stage-card">
       <div class="stage-header-bar">
         <div class="stage-live-tag">
           <span class="pulse-dot" aria-hidden="true"></span>
@@ -230,13 +236,13 @@ function renderLiveStage() {
           <p class="stage-stats">Base Price: <strong>${formatMoney(lot.startingBid)}</strong></p>
         </div>
         <div class="stage-bidding-col">
+          <div class="bidding-team-top-pill">
+            ${escapeHtml(teamPillText)}
+          </div>
           <div class="stage-bid-readout">
             <div>
               <span class="bid-amount-label">${lot.status === 'sold' ? 'Sold Price' : (lot.bidCount > 0 ? 'Current Highest Bid' : 'Opening Bid')}</span>
               <div class="stage-big-price">${formatMoney(lot.currentBid)}</div>
-              <div class="reserve-pill ${lot.bidCount > 0 || lot.status === 'sold' ? 'is-met' : ''}">
-                ${lot.status === 'sold' ? `SOLD TO ${escapeHtml(lot.soldTo)}` : (lot.bidCount > 0 ? `Leading: ${escapeHtml(lot.highestBidderName)}` : 'Awaiting Opening Paddle')}
-              </div>
             </div>
             <div class="timer-box">
               <span class="bid-amount-label">Gavel Timer</span>
@@ -309,7 +315,7 @@ function renderSidebarAndCompleted() {
   allBids.sort((a, b) => b.timestamp - a.timestamp);
   document.getElementById('live-bid-feed').innerHTML = allBids.slice(0, 10).map((b) => `
     <li class="sidebar-feed-item ${b.bidderId === state.profile.bidderId ? 'is-mine' : ''}">
-      <div class="feed-top"><strong>${escapeHtml(b.bidderName)}</strong><span class="feed-amount">${formatMoney(b.amount)}</span></div>
+      <div class="feed-top"><strong>${escapeHtml(stripUser(b.bidderName))}</strong><span class="feed-amount">${formatMoney(b.amount)}</span></div>
       <div class="feed-sub"><span>#${escapeHtml(b.lotNumber)} ${escapeHtml(b.playerTitle)}</span></div>
     </li>
   `).join('') || '<li class="feed-empty">No bids yet.</li>';
@@ -400,6 +406,10 @@ function connectWebSocket() {
       renderAll();
     } else if (msg.type === 'stage:update') {
       state.featuredLotId = msg.payload.featuredLotId;
+      if (msg.payload.lot) {
+        const idx = state.lots.findIndex((l) => l.id === msg.payload.lot.id);
+        if (idx >= 0) state.lots[idx] = msg.payload.lot;
+      }
       renderLiveStage();
     } else if (msg.type === 'lot:updated') {
       const idx = state.lots.findIndex((l) => l.id === msg.payload.lot.id);

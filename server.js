@@ -382,7 +382,7 @@ app.post('/api/rooms', (req, res) => {
   const participantId = String(req.body?.participantId || `host-${Date.now().toString(36)}`).trim();
   const purseLakhs = Math.min(Math.max(Number(req.body?.purseLakhs) || 10000, 1000), 50000);
   const startingBidLakhs = Number(req.body?.startingBidLakhs) || 0;
-  const durationMinutes = Math.min(Math.max(Number(req.body?.durationMinutes) || 15, 2), 180);
+  const durationMinutes = Math.min(Math.max(Number(req.body?.durationMinutes) || 1, 1), 180);
 
   const code = generateRoomCode();
   const now = Date.now();
@@ -665,10 +665,13 @@ app.post('/api/rooms/:code/stage', (req, res) => {
   if (!lot) {
     return res.status(404).json({ error: 'Player not found in room.' });
   }
+  if (lot.status !== 'sold') {
+    lot.endsAt = Date.now() + 60 * 1000; // 1-minute gavel timer per spotlighted player
+  }
   room.featuredLotId = lotId;
   saveRooms();
-  broadcastToRoom(code, 'stage:update', { featuredLotId: lotId });
-  return res.json({ featuredLotId: lotId });
+  broadcastToRoom(code, 'stage:update', { featuredLotId: lotId, lot });
+  return res.json({ featuredLotId: lotId, lot });
 });
 
 // Auctioneer assigns/sells a player to a specific team
